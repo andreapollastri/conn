@@ -1,1146 +1,226 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>conn — SSH Connection Manager</title>
-  <meta name="description"
-    content="A lightweight Bash tool to manage SSH connections with aliases. Install in one line, connect with conn to &lt;alias&gt;.">
-  <meta property="og:title" content="conn — SSH Connection Manager">
-  <meta property="og:description"
-    content="Stop memorizing hosts. Manage SSH aliases, keys, ProxyJump, and secrets from a single Bash CLI.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://conn.web.ap.it">
-  <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
-    rel="stylesheet">
-  <style>
-    :root {
-      --ink: #0b1f1c;
-      --ink-soft: #243b36;
-      --muted: #5a6f69;
-      --line: #c5d4ce;
-      --paper: #e7f0ec;
-      --surface: #f3f8f5;
-      --white: #ffffff;
-      --signal: #0d8f6a;
-      --signal-deep: #0a6e52;
-      --phosphor: #2dd4a0;
-      --terminal: #0b1f1c;
-      --mono: "IBM Plex Mono", ui-monospace, monospace;
-      --sans: "Source Sans 3", Georgia, sans-serif;
-      --display: "Space Grotesk", var(--sans);
-      --max: 1120px;
-      --docs-sidebar: 200px;
-    }
-
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 5rem;
-    }
-
-    body {
-      font-family: var(--sans);
-      color: var(--ink);
-      background: var(--paper);
-      line-height: 1.55;
-      font-size: 1.0625rem;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    a {
-      color: inherit;
-    }
-
-    code,
-    pre {
-      font-family: var(--mono);
-    }
-
-    .atmosphere {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse 70% 45% at 8% -8%, rgba(13, 143, 106, 0.12), transparent 55%),
-        radial-gradient(ellipse 55% 40% at 95% 15%, rgba(11, 31, 28, 0.06), transparent 50%),
-        linear-gradient(180deg, var(--surface) 0%, var(--paper) 42%, var(--paper) 100%);
-    }
-
-    .atmosphere::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(11, 31, 28, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(11, 31, 28, 0.035) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: linear-gradient(180deg, #000 0%, transparent 65%);
-    }
-
-    /* Nav */
-    .nav {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.85rem 1.5rem;
-      background: rgba(243, 248, 245, 0.88);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .nav-brand {
-      font-family: var(--display);
-      font-weight: 700;
-      font-size: 1.35rem;
-      letter-spacing: -0.04em;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      color: var(--ink);
-    }
-
-    .nav-brand svg {
-      width: 1.55rem;
-      height: 1.55rem;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 1.35rem;
-      font-size: 0.95rem;
-      font-weight: 500;
-    }
-
-    .nav-links a {
-      text-decoration: none;
-      color: var(--ink-soft);
-      transition: color 0.2s;
-    }
-
-    .nav-links a:hover {
-      color: var(--signal);
-    }
-
-    .nav-cta {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.45rem 0.85rem;
-      border: 1px solid var(--ink);
-      background: var(--ink);
-      color: var(--white) !important;
-      text-decoration: none;
-      font-size: 0.875rem;
-      font-weight: 600;
-      transition: background 0.2s, border-color 0.2s;
-    }
-
-    .nav-cta:hover {
-      background: var(--signal);
-      border-color: var(--signal);
-    }
-
-    .hamburger {
-      display: none;
-      flex-direction: column;
-      gap: 5px;
-      background: none;
-      border: 0;
-      cursor: pointer;
-      padding: 0.35rem;
-    }
-
-    .hamburger span {
-      display: block;
-      width: 22px;
-      height: 2px;
-      background: var(--ink);
-      transition: transform 0.2s, opacity 0.2s;
-    }
-
-    .hamburger.open span:nth-child(1) {
-      transform: translateY(7px) rotate(45deg);
-    }
-
-    .hamburger.open span:nth-child(2) {
-      opacity: 0;
-    }
-
-    .hamburger.open span:nth-child(3) {
-      transform: translateY(-7px) rotate(-45deg);
-    }
-
-    /* Hero */
-    .hero {
-      position: relative;
-      min-height: calc(100vh - 3.6rem);
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      overflow: hidden;
-    }
-
-    .hero-plane {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 90% 70% at 70% 40%, rgba(45, 212, 160, 0.14), transparent 55%),
-        linear-gradient(165deg, #071614 0%, #0b1f1c 45%, #12352e 100%);
-    }
-
-    .hero-plane::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(45, 212, 160, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(45, 212, 160, 0.05) 1px, transparent 1px);
-      background-size: 40px 40px;
-      mask-image: linear-gradient(180deg, #000 20%, transparent 90%);
-      animation: grid-drift 28s linear infinite;
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 1;
-      max-width: var(--max);
-      width: 100%;
-      margin: 0 auto;
-      padding: 4rem 1.5rem 2.25rem;
-    }
-
-    .hero-brand {
-      font-family: var(--display);
-      font-weight: 700;
-      font-size: clamp(4.5rem, 16vw, 9.5rem);
-      line-height: 0.9;
-      letter-spacing: -0.07em;
-      color: var(--white);
-      animation: rise 0.75s ease both;
-    }
-
-    .hero-brand span {
-      color: var(--phosphor);
-    }
-
-    .hero-content h1 {
-      font-family: var(--display);
-      font-weight: 600;
-      font-size: clamp(1.35rem, 3vw, 1.85rem);
-      letter-spacing: -0.03em;
-      line-height: 1.25;
-      color: rgba(255, 255, 255, 0.92);
-      margin: 1.15rem 0 0.65rem;
-      max-width: 28rem;
-      animation: rise 0.75s 0.08s ease both;
-    }
-
-    .hero-content>p {
-      color: rgba(232, 245, 240, 0.72);
-      max-width: 32rem;
-      font-size: 1.05rem;
-      animation: rise 0.75s 0.14s ease both;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 1.5rem;
-      animation: rise 0.75s 0.2s ease both;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      padding: 0.7rem 1.1rem;
-      font-family: var(--sans);
-      font-size: 0.95rem;
-      font-weight: 600;
-      text-decoration: none;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
-    }
-
-    .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn-primary {
-      background: var(--phosphor);
-      color: var(--ink);
-      border-color: var(--phosphor);
-    }
-
-    .btn-primary:hover {
-      background: #5ee4b4;
-      border-color: #5ee4b4;
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: rgba(255, 255, 255, 0.9);
-      border-color: rgba(255, 255, 255, 0.28);
-    }
-
-    .btn-ghost:hover {
-      border-color: rgba(255, 255, 255, 0.55);
-      background: rgba(255, 255, 255, 0.06);
-    }
-
-    .hero-terminal {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      margin-top: auto;
-      background: rgba(5, 14, 12, 0.92);
-      border-top: 1px solid rgba(45, 212, 160, 0.22);
-      animation: rise 0.85s 0.22s ease both;
-    }
-
-    .hero-terminal-inner {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 1.25rem 1.5rem 1.5rem;
-      font-family: var(--mono);
-      font-size: clamp(0.78rem, 1.6vw, 0.92rem);
-      line-height: 1.65;
-      color: rgba(232, 245, 240, 0.88);
-      overflow-x: auto;
-    }
-
-    .hero-terminal .prompt {
-      color: var(--phosphor);
-    }
-
-    .hero-terminal .dim {
-      color: rgba(232, 245, 240, 0.45);
-    }
-
-    .hero-terminal .ok {
-      color: var(--phosphor);
-    }
-
-    .caret {
-      display: inline-block;
-      width: 0.55ch;
-      height: 1.05em;
-      background: var(--phosphor);
-      vertical-align: text-bottom;
-      margin-left: 2px;
-      animation: blink 1.05s step-end infinite;
-    }
-
-    @keyframes blink {
-      50% {
-        opacity: 0;
-      }
-    }
-
-    @keyframes rise {
-      from {
-        opacity: 0;
-        transform: translateY(14px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes grid-drift {
-      from {
-        background-position: 0 0;
-      }
-
-      to {
-        background-position: 40px 40px;
-      }
-    }
-
-    /* Docs shell */
-    .docs {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 3.5rem 1.5rem 5rem;
-      display: grid;
-      grid-template-columns: var(--docs-sidebar) minmax(0, 1fr);
-      gap: 3rem;
-    }
-
-    .docs-nav {
-      position: sticky;
-      top: 5rem;
-      align-self: start;
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-    }
-
-    .docs-nav-label {
-      font-family: var(--display);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 0.55rem;
-    }
-
-    .docs-nav a {
-      text-decoration: none;
-      color: var(--ink-soft);
-      font-size: 0.92rem;
-      font-weight: 500;
-      padding: 0.35rem 0.5rem;
-      border-left: 2px solid transparent;
-      transition: color 0.15s, border-color 0.15s, background 0.15s;
-    }
-
-    .docs-nav a:hover,
-    .docs-nav a.active {
-      color: var(--signal-deep);
-      border-left-color: var(--signal);
-      background: rgba(13, 143, 106, 0.06);
-    }
-
-    .docs-main {
-      min-width: 0;
-    }
-
-    .docs-main section {
-      padding-bottom: 2.75rem;
-      margin-bottom: 2.75rem;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .docs-main section:last-of-type {
-      border-bottom: 0;
-      margin-bottom: 0;
-      padding-bottom: 0;
-    }
-
-    .docs-main h2 {
-      font-family: var(--display);
-      font-weight: 700;
-      font-size: clamp(1.55rem, 2.8vw, 1.9rem);
-      letter-spacing: -0.035em;
-      margin-bottom: 0.55rem;
-    }
-
-    .docs-main h3 {
-      font-family: var(--display);
-      font-weight: 600;
-      font-size: 1.15rem;
-      letter-spacing: -0.02em;
-      margin: 1.75rem 0 0.55rem;
-    }
-
-    .docs-main p,
-    .docs-main li {
-      color: var(--ink-soft);
-    }
-
-    .docs-main p+p {
-      margin-top: 0.85rem;
-    }
-
-    .docs-main .lead {
-      font-size: 1.12rem;
-      color: var(--muted);
-      max-width: 40rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .docs-main ul,
-    .docs-main ol {
-      margin: 0.85rem 0 0 1.2rem;
-    }
-
-    .docs-main li+li {
-      margin-top: 0.35rem;
-    }
-
-    .docs-main code {
-      font-size: 0.88em;
-      background: rgba(11, 31, 28, 0.06);
-      padding: 0.12em 0.35em;
-      border-radius: 3px;
-    }
-
-    .code-block {
-      position: relative;
-      margin: 1rem 0;
-      background: var(--terminal);
-      color: #d7ebe3;
-      border: 1px solid #1a3530;
-      overflow: hidden;
-    }
-
-    .code-block pre {
-      margin: 0;
-      padding: 1rem 1.1rem;
-      overflow-x: auto;
-      font-size: 0.86rem;
-      line-height: 1.6;
-      white-space: pre;
-    }
-
-    .code-block .copy {
-      position: absolute;
-      top: 0.55rem;
-      right: 0.55rem;
-      border: 1px solid rgba(45, 212, 160, 0.35);
-      background: rgba(11, 31, 28, 0.85);
-      color: var(--phosphor);
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      padding: 0.28rem 0.5rem;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .code-block .copy:hover,
-    .code-block .copy.copied {
-      background: var(--phosphor);
-      color: var(--ink);
-      border-color: var(--phosphor);
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      margin: 1rem 0;
-      border: 1px solid var(--line);
-      background: var(--surface);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.95rem;
-    }
-
-    th,
-    td {
-      text-align: left;
-      padding: 0.7rem 0.9rem;
-      border-bottom: 1px solid var(--line);
-      vertical-align: top;
-    }
-
-    th {
-      font-family: var(--display);
-      font-weight: 600;
-      font-size: 0.82rem;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-      color: var(--muted);
-      background: rgba(11, 31, 28, 0.03);
-    }
-
-    tr:last-child td {
-      border-bottom: 0;
-    }
-
-    td code {
-      white-space: nowrap;
-    }
-
-    .note {
-      margin: 1.1rem 0;
-      padding: 0.9rem 1rem;
-      border-left: 3px solid var(--signal);
-      background: rgba(13, 143, 106, 0.08);
-      color: var(--ink-soft);
-      font-size: 0.97rem;
-    }
-
-    .note strong {
-      color: var(--ink);
-    }
-
-    .pair {
-      margin-top: 3rem;
-      padding: 1.75rem 0 0;
-      border-top: 1px solid var(--line);
-    }
-
-    .pair h2 {
-      margin-bottom: 0.4rem;
-    }
-
-    .pair .btn {
-      margin-top: 1.1rem;
-      background: var(--ink);
-      color: var(--white);
-      border-color: var(--ink);
-    }
-
-    .pair .btn:hover {
-      background: var(--signal);
-      border-color: var(--signal);
-    }
-
-    footer {
-      border-top: 1px solid var(--line);
-      padding: 2rem 1.5rem 2.75rem;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    footer a {
-      color: var(--signal-deep);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    footer a:hover {
-      text-decoration: underline;
-    }
-
-    footer p+p {
-      margin-top: 0.35rem;
-    }
-
-    @media (max-width: 880px) {
-      .docs {
-        grid-template-columns: 1fr;
-        gap: 1.5rem;
-        padding-top: 2.5rem;
-      }
-
-      .docs-nav {
-        position: static;
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 0.35rem;
-        padding-bottom: 0.5rem;
-        border-bottom: 1px solid var(--line);
-      }
-
-      .docs-nav-label {
-        width: 100%;
-      }
-
-      .docs-nav a {
-        border-left: 0;
-        border-bottom: 2px solid transparent;
-        padding: 0.3rem 0.55rem;
-      }
-
-      .docs-nav a:hover,
-      .docs-nav a.active {
-        border-left-color: transparent;
-        border-bottom-color: var(--signal);
-      }
-    }
-
-    @media (max-width: 720px) {
-      .hamburger {
-        display: flex;
-      }
-
-      .nav-links {
-        display: none;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0;
-        padding: 0.5rem 1rem 1rem;
-        background: rgba(243, 248, 245, 0.97);
-        border-bottom: 1px solid var(--line);
-      }
-
-      .nav-links.open {
-        display: flex;
-      }
-
-      .nav-links a {
-        padding: 0.75rem 0.25rem;
-        border-bottom: 1px solid var(--line);
-      }
-
-      .nav-cta {
-        justify-content: center;
-        margin-top: 0.5rem;
-        border: 0;
-      }
-
-      .hero {
-        min-height: auto;
-      }
-
-      .hero-content {
-        padding-top: 3rem;
-      }
-    }
-  </style>
-</head>
-
-<body>
-  <div class="atmosphere" aria-hidden="true"></div>
-
-  <nav class="nav">
-    <a class="nav-brand" href="/">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="7" fill="#0B1F1C" />
-        <path d="M9 10.5 L16.5 16 L9 21.5" stroke="#2DD4A0" stroke-width="2.2" stroke-linecap="round"
-          stroke-linejoin="round" />
-        <line x1="18.5" y1="21.5" x2="24" y2="21.5" stroke="#2DD4A0" stroke-width="2.2" stroke-linecap="round" />
-      </svg>
-      conn
-    </a>
-    <button class="hamburger" id="hamburger" aria-label="Toggle navigation" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
-    <div class="nav-links" id="nav-links">
-      <a href="#docs">Install</a>
-      <a href="#commands">Commands</a>
-      <a href="#connect">Connect</a>
-      <a class="nav-cta" href="https://github.com/andreapollastri/conn" target="_blank" rel="noopener">GitHub</a>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>conn — SSH connections by alias, from one Bash script</title>
+<meta name="description" content="conn is an open-source, single-file Bash CLI for SSH: servers by alias, keys, ProxyJump, a remote folder to land in, and passwords in the OS keychain — then conn to production.">
+<link rel="canonical" href="https://conn.web.ap.it/">
+<meta name="author" content="Andrea Pollastri">
+<meta name="theme-color" content="#f5faf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#06120f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="conn">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="SSH connections, one command.">
+<meta property="og:description" content="conn is an open-source, single-file Bash CLI for SSH: servers by alias, keys, ProxyJump, a remote folder to land in, and passwords in the OS keychain — then conn to production.">
+<meta property="og:url" content="https://conn.web.ap.it/">
+<meta property="og:image" content="https://conn.web.ap.it/og/home.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SSH connections, one command. — conn, SSH connections by alias from one Bash script">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SSH connections, one command.">
+<meta name="twitter:description" content="conn is an open-source, single-file Bash CLI for SSH: servers by alias, keys, ProxyJump, a remote folder to land in, and passwords in the OS keychain — then conn to production.">
+<meta name="twitter:image" content="https://conn.web.ap.it/og/home.png">
+<meta name="twitter:image:alt" content="SSH connections, one command. — conn, SSH connections by alias from one Bash script">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="preload" href="/assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=118273e2c2">
+<script>(function(){try{var t=localStorage.getItem('conn-docs-theme');}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<script src="/assets/legacy.js?v=ad5ed18dd1"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://conn.web.ap.it/#website","url":"https://conn.web.ap.it/","name":"conn","description":"SSH connections, one command.","inLanguage":"en","publisher":{"@id":"https://web.ap.it/#andrea"}},{"@type":"Person","@id":"https://web.ap.it/#andrea","name":"Andrea Pollastri","url":"https://web.ap.it","sameAs":["https://github.com/andreapollastri"]},{"@type":"SoftwareApplication","name":"conn","url":"https://conn.web.ap.it/","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","softwareVersion":null,"license":"https://opensource.org/licenses/MIT","description":"conn is an open-source, single-file Bash CLI for SSH: servers by alias, keys, ProxyJump, a remote folder to land in, and passwords in the OS keychain — then conn to production.","image":"https://conn.web.ap.it/og/home.png","downloadUrl":"https://github.com/andreapollastri/conn","codeRepository":"https://github.com/andreapollastri/conn","programmingLanguage":"PHP","author":{"@id":"https://web.ap.it/#andrea"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is conn free?","acceptedAnswer":{"@type":"Answer","text":"Yes. conn is open source under the MIT license: one Bash file, no dependencies beyond OpenSSH and a clipboard tool."}},{"@type":"Question","name":"Where are my passwords kept?","acceptedAnswer":{"@type":"Answer","text":"Never in the connections file. In the macOS Keychain, in libsecret (secret-tool) or in pass — or, as a last resort, in ~/.ssh_connections.secrets with mode 600. conn info says whether one is saved and never prints it; conn to copies it to the clipboard for the password prompt. Keys are better: conn key create makes one."}},{"@type":"Question","name":"Does it replace ~/.ssh/config?","acceptedAnswer":{"@type":"Answer","text":"It sits next to it. conn keeps its servers in ~/.ssh_connections.conf and calls ssh with the port, the identity file and the ProxyJump you saved — your ~/.ssh/config still applies."}},{"@type":"Question","name":"Which systems?","acceptedAnswer":{"@type":"Answer","text":"macOS and Linux, with Bash 3.2 or newer — the Bash that ships with macOS is fine. Windows only through WSL or Git Bash, without the Credential Manager."}},{"@type":"Question","name":"How does it stay up to date?","acceptedAnswer":{"@type":"Answer","text":"conn update downloads the latest commit, checks it with bash -n, keeps the previous copy as a backup and restores it if anything is wrong. conn to tells you, at most once a day, when there is a new version."}}]}]}</script></head>
+<body class="layout-home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-in">
+    <a class="brand" href="/" aria-label="conn — home"><svg class="logo " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" class="logo-bg"/><path class="logo-line" d="M9 10.5 16.5 16 9 21.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path class="logo-line" d="M18.5 21.5H24" stroke-width="2.2" stroke-linecap="round"/></svg><span>conn</span></a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/docs/">Docs</a><a href="/docs/installation/">Install</a><a href="/docs/commands/">Commands</a><a href="/docs/usage/">Usage</a><a href="/docs/configuration/">Configuration</a>    </nav>
+    <div class="header-actions">
+      <button type="button" class="search-btn" data-search aria-label="Search the docs"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="label">Search the docs…</span><kbd data-kbd>Ctrl K</kbd></button>
+      <a class="icon-btn" href="https://github.com/andreapollastri/conn" aria-label="conn on GitHub"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch between light and dark"><svg class="theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button type="button" class="icon-btn menu-btn" data-menu aria-label="Menu" aria-expanded="false"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
+  </div>
+</header>
+<nav class="docs-nav mobile-only" aria-label="Menu">
+  <h5>conn</h5>
+  <ul><li><a href="/docs/">Docs</a></li><li><a href="/docs/installation/">Install</a></li><li><a href="/docs/commands/">Commands</a></li><li><a href="/docs/usage/">Usage</a></li><li><a href="/docs/configuration/">Configuration</a></li><li><a href="https://github.com/andreapollastri/conn">GitHub</a></li></ul>
+      <h5>Start</h5>
+    <ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/requirements/">Requirements</a></li><li><a href="/docs/installation/">Installation</a></li></ul>
+      <h5>Use it</h5>
+    <ul><li><a href="/docs/commands/">Commands</a></li><li><a href="/docs/usage/">Usage</a></li><li><a href="/docs/self-update/">Self-update</a></li></ul>
+      <h5>Set it up</h5>
+    <ul><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/production/">Take it to production</a></li><li><a href="/docs/uninstallation/">Uninstallation</a></li></ul>
   </nav>
-
-  <header class="hero">
-    <div class="hero-plane" aria-hidden="true"></div>
-    <div class="hero-content">
-      <div class="hero-brand">conn<span>.</span></div>
-      <h1>SSH connections, one command.</h1>
-      <p>A single-file Bash CLI for aliases, keys, ProxyJump, and OS keychain passwords.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#install">Install conn</a>
-        <a class="btn btn-ghost" href="https://github.com/andreapollastri/conn" target="_blank" rel="noopener">View on
-          GitHub</a>
-      </div>
+<main id="main">
+<section class="hero">
+  <div class="wrap hero-in">
+    <a class="pill" href="/docs/self-update/"><b>main</b><span>Self-updating, shell completion, passwords in the keychain</span><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <h1>SSH connections,<span class="line2"><span class="mark draw">one command.</span></span></h1>
+    <p class="lede">conn keeps <strong>every server under a short alias</strong> — user, host, port, the key, the jump host, the folder to land in — and opens it with <strong><code>conn to production</code></strong>. Passwords stay in the <strong>OS keychain</strong>, never in a file. One Bash script, nothing else to install.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="/docs/installation/">Install conn <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-ghost" href="#session"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg> Watch a session</a>
     </div>
-    <div class="hero-terminal" aria-hidden="true">
-      <div class="hero-terminal-inner">
-        <div><span class="prompt">$</span> conn to production</div>
-        <div class="dim">Connecting to production…</div>
-        <div class="dim">&nbsp;&nbsp;deploy@prod.example.com:22</div>
-        <div class="ok">&nbsp;&nbsp;✓ Password copied to clipboard!</div>
-        <div><span class="prompt">$</span> conn list</div>
-        <div class="dim">&nbsp;&nbsp;production 🔑 📂 ↪ &nbsp; staging 🔐 &nbsp; bastion</div>
-        <div><span class="prompt">$</span> <span class="caret"></span></div>
-      </div>
+    <div class="install-wrap">
+      <div class="install"><span class="prompt" aria-hidden="true">$</span><code id="install-hero">curl -fsSL https://conn.web.ap.it/setup.sh | bash</code><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div>      <div class="install-note hand" aria-hidden="true">then conn add<svg viewBox="0 0 70 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M66 40 C 46 36, 26 24, 8 8 M8 22 L7 8 L20 7"/></svg></div>
     </div>
-  </header>
-
-  <div class="docs" id="docs">
-    <aside class="docs-nav" aria-label="Documentation">
-      <div class="docs-nav-label">Documentation</div>
-      <a href="#install">Install</a>
-      <a href="#quickstart">Quick start</a>
-      <a href="#commands">Commands</a>
-      <a href="#add">Add servers</a>
-      <a href="#connect">Connect</a>
-      <a href="#keys">SSH keys</a>
-      <a href="#updates">Self-update</a>
-      <a href="#config">Configuration</a>
-      <a href="#secrets">Passwords &amp; secrets</a>
-      <a href="#completion">Shell completion</a>
-      <a href="#uninstall">Uninstall</a>
-    </aside>
-
-    <div class="docs-main">
-      <section id="install">
-        <h2>Install</h2>
-        <p class="lead">One line. No clone, no package manager — the installer drops <code>conn</code> into
-          <code>/usr/local/bin</code>.
-        </p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>curl -fsSL https://conn.web.ap.it/setup.sh | bash</pre>
-        </div>
-        <p>Requirements: Bash 3.2+, OpenSSH, and a clipboard tool (<code>pbcopy</code> on macOS; <code>xclip</code>,
-          <code>xsel</code>, or <code>wl-copy</code> on Linux).
-        </p>
-        <h3>From source</h3>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>git clone https://github.com/andreapollastri/conn.git
-cd conn
-./src/install.sh</pre>
-        </div>
-      </section>
-
-      <section id="quickstart">
-        <h2>Quick start</h2>
-        <p class="lead">Three commands from zero to a live SSH session.</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre># 1. Add a server (wizard)
-conn add
-
-# 2. Or one-shot
-conn add production deploy@prod.example.com:22 --folder /var/www
-
-# 3. Connect
-conn to production</pre>
-        </div>
-        <p>On connect, <code>conn</code> checks for an SSH key, optionally copies a saved password to the clipboard,
-          applies IdentityFile / ProxyJump, and can <code>cd</code> into a remote folder for you.</p>
-      </section>
-
-      <section id="commands">
-        <h2>Commands</h2>
-        <p class="lead">Full CLI reference. Run <code>conn help</code> anytime.</p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Command</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>conn add</code></td>
-                <td>Interactive wizard to save a connection</td>
-              </tr>
-              <tr>
-                <td><code>conn add &lt;alias&gt; &lt;user@host[:port]&gt;</code></td>
-                <td>One-shot add — options: <code>--folder</code>, <code>--identity</code>, <code>--jump</code>,
-                  <code>--password</code>
-                </td>
-              </tr>
-              <tr>
-                <td><code>conn list</code></td>
-                <td>Table of all servers and notes (password, folder, identity, jump)</td>
-              </tr>
-              <tr>
-                <td><code>conn info &lt;alias&gt;</code></td>
-                <td>Show details — passwords are never printed</td>
-              </tr>
-              <tr>
-                <td><code>conn to &lt;alias&gt;</code></td>
-                <td>Open an SSH session</td>
-              </tr>
-              <tr>
-                <td><code>conn edit &lt;alias&gt;</code></td>
-                <td>Edit an existing connection</td>
-              </tr>
-              <tr>
-                <td><code>conn remove &lt;alias&gt;</code></td>
-                <td>Delete a connection (with confirmation)</td>
-              </tr>
-              <tr>
-                <td><code>conn reset &lt;alias&gt;</code></td>
-                <td>Remove a stale host key via <code>ssh-keygen -R</code></td>
-              </tr>
-              <tr>
-                <td><code>conn key &lt;action&gt;</code></td>
-                <td><code>public</code>, <code>private</code>, or <code>create [--rsa]</code></td>
-              </tr>
-              <tr>
-                <td><code>conn update</code></td>
-                <td>Safely update from the latest GitHub commit</td>
-              </tr>
-              <tr>
-                <td><code>conn completion [bash|zsh]</code></td>
-                <td>Install idempotent shell completion</td>
-              </tr>
-              <tr>
-                <td><code>conn completion &lt;shell&gt; --print</code></td>
-                <td>Print the raw completion script instead of installing it</td>
-              </tr>
-              <tr>
-                <td><code>conn help</code></td>
-                <td>Usage reference</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="add">
-        <h2>Add servers</h2>
-        <p class="lead">Interactive wizard or a single non-interactive command.</p>
-
-        <h3>Wizard</h3>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>conn add</pre>
-        </div>
-        <p>Prompts for alias, user, host, port, optional password, remote folder, identity file, and ProxyJump host.</p>
-
-        <h3>One-shot</h3>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>conn add production deploy@prod.example.com:22 \
-  --folder /var/www/myapp \
-  --identity ~/.ssh/id_ed25519 \
-  --jump bastion</pre>
-        </div>
-        <p>Pass <code>--password</code> to store a secret (prompts if no value is given). Fields cannot contain
-          <code>|</code>.
-        </p>
-
-        <h3>List notes</h3>
-        <ul>
-          <li><strong>🔑</strong> — password saved in the secret store</li>
-          <li><strong>📂</strong> — remote folder set</li>
-          <li><strong>🔐</strong> — custom identity file</li>
-          <li><strong>↪</strong> — ProxyJump configured</li>
-        </ul>
-      </section>
-
-      <section id="connect">
-        <h2>Connect</h2>
-        <p class="lead">Hand off to OpenSSH with your alias — everything else is wired for you.</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>conn to production</pre>
-        </div>
-        <p>Before the session starts, <code>conn</code> will:</p>
-        <ol>
-          <li>Warn if no SSH key is found (<code>id_ed25519</code>, <code>id_ecdsa</code>, or <code>id_rsa</code>)</li>
-          <li>Check for updates at most once every 24 hours</li>
-          <li>Copy a stored password to the clipboard, if present</li>
-          <li>Run <code>ssh</code> with <code>-i</code> / <code>-J</code> when configured, and auto-<code>cd</code> into
-            the remote folder</li>
-        </ol>
-        <h3>Stale host keys</h3>
-        <p>If SSH refuses the connection after a rebuild:</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>conn reset production</pre>
-        </div>
-      </section>
-
-      <section id="keys">
-        <h2>SSH keys</h2>
-        <p class="lead">Create and inspect keys without leaving the CLI. Default algorithm is ed25519.</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>conn key public          # print public key
-conn key create          # ed25519 → ~/.ssh/id_ed25519
-conn key create --rsa    # RSA 4096 → ~/.ssh/id_rsa
-conn key private         # requires typing YES</pre>
-        </div>
-        <div class="note">
-          <strong>Security:</strong> <code>conn key private</code> prints your private key only after an explicit
-          <code>YES</code>. Prefer sharing the public key.
-        </div>
-      </section>
-
-      <section id="updates">
-        <h2>Self-update</h2>
-        <p class="lead">Update from GitHub without manually replacing the command.</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>conn update</pre>
-        </div>
-        <p>When <code>conn</code> is installed in <code>/usr/local/bin</code>, the command asks for <code>sudo</code>.
-          It resolves the latest commit SHA through the GitHub API rather than relying on a potentially stale branch CDN
-          URL.</p>
-        <p>Every update is downloaded to a temporary file, checked with <code>bash -n</code>, installed with mode
-          <code>755</code>, and re-checked before it replaces the current command. The previous copy is retained as
-          <code>/usr/local/bin/conn.backup</code>; if validation fails, it is restored automatically.
-        </p>
-        <div class="note">
-          <strong>Recovery:</strong> if a local installation is damaged, install the repository copy explicitly:
-          <code>sudo install -m 755 ~/Documents/GitHub/conn/src/conn /usr/local/bin/conn</code>.
-        </div>
-      </section>
-
-      <section id="config">
-        <h2>Configuration</h2>
-        <p class="lead">Connections live in a plain file you can back up or sync — without secrets inline.</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>~/.ssh_connections.conf</pre>
-        </div>
-        <p>Format (7 fields):</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>alias|user|host|port|folder|identity|proxyjump</pre>
-        </div>
-        <p>Example:</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>production|deploy|prod.example.com|22|/var/www|/Users/me/.ssh/id_ed25519|bastion
-staging|deploy|staging.example.com|2222||||</pre>
-        </div>
-        <p>The file is created with <code>chmod 600</code>. Override the path with <code>CONN_CONFIG_FILE</code> if
-          needed.</p>
-        <div class="note">
-          <strong>Migration:</strong> Older <code>alias|user|host|port|password|folder</code> files are upgraded
-          automatically — passwords move into the secret store and leave the config.
-        </div>
-      </section>
-
-      <section id="secrets">
-        <h2>Passwords &amp; secrets</h2>
-        <p class="lead">Optional passwords are never stored in the connections file. Lookup order:</p>
-        <ol>
-          <li><strong>macOS Keychain</strong> via <code>security</code> (service <code>conn.web.ap.it</code>)</li>
-          <li><strong>libsecret</strong> via <code>secret-tool</code></li>
-          <li><strong>pass</strong> (password-store) under <code>conn/&lt;alias&gt;</code></li>
-          <li>Fallback file <code>~/.ssh_connections.secrets</code> (<code>chmod 600</code>)</li>
-        </ol>
-        <p><code>conn info</code> only reports whether a password is saved — it never prints the value. On connect, the
-          secret is copied to the clipboard for paste into an interactive SSH password prompt.</p>
-        <div class="note">
-          Prefer SSH key authentication whenever possible. Stored passwords are a convenience layer, not a replacement
-          for keys.
-        </div>
-        <h3>Platform support</h3>
-        <ul>
-          <li><strong>macOS:</strong> native Keychain storage and <code>pbcopy</code> clipboard support.</li>
-          <li><strong>Linux:</strong> native <code>secret-tool</code> / <code>pass</code> storage and
-            <code>xclip</code>, <code>xsel</code>, or <code>wl-copy</code> clipboard support.
-          </li>
-          <li><strong>Windows:</strong> not supported natively. The script may run through WSL or Git Bash, but it does
-            not integrate with Windows Credential Manager or <code>clip.exe</code>; treat the fallback secret file with
-            extra care.</li>
-        </ul>
-      </section>
-
-      <section id="completion">
-        <h2>Shell completion</h2>
-        <p class="lead">Tab-complete commands and aliases in bash or zsh.</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre># bash
-conn completion bash
-
-# zsh
-conn completion zsh</pre>
-        </div>
-        <p>The command adds the loader to <code>~/.bashrc</code> or <code>~/.zshrc</code> only once. Open a new terminal
-          or run the printed <code>source</code> command. Use <code>conn completion zsh --print</code> when you need the
-          raw script.</p>
-      </section>
-
-      <section id="uninstall">
-        <h2>Uninstall</h2>
-        <p class="lead">Remove the binary and local data when you no longer need conn.</p>
-        <div class="code-block">
-          <button class="copy" type="button" data-copy>Copy</button>
-          <pre>sudo rm /usr/local/bin/conn
-rm -f ~/.ssh_connections.conf ~/.ssh_connections.secrets</pre>
-        </div>
-        <p>On macOS, Keychain entries use the service name <code>conn.web.ap.it</code> — delete them from Keychain
-          Access if you want a full wipe.</p>
-      </section>
-
-      <div class="pair" id="cipi">
-        <h2>Deploy with Cipi</h2>
-        <p class="lead" style="margin-bottom:0">Connected with conn? Deploy Laravel on any Ubuntu VPS with <a
-            href="https://cipi.sh" target="_blank" rel="noopener"
-            style="color:var(--signal-deep);font-weight:600;text-decoration:none">cipi.sh</a> — PHP-FPM, MariaDB, Nginx,
-          Let's Encrypt, zero-downtime releases.</p>
-        <a class="btn" href="https://cipi.sh" target="_blank" rel="noopener">Explore cipi.sh →</a>
+    <p class="tagline">Add a server. <strong>Give it a name. Never type it again.</strong></p>
+  </div>
+  <div class="wrap">
+    <div class="showcase reveal" id="session">
+      <div class="term" data-term data-prompt="~$"><div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" data-term-title>conn — a session</span><span class="term-actions"><button type="button" data-term-replay aria-label="Replay"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Replay</span></button><button type="button" data-term-copy aria-label="Copy the commands" data-text="conn add production deploy@prod.example.com:22 --folder /var/www/myapp --jump bastion
+conn list
+conn to staging"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copy</span></button></span></div><pre class="term-body" tabindex="0" aria-label="conn — a session"><span class="term-line"><span class="term-prompt">~$</span> <span class="term-cmd">conn add production deploy@prod.example.com:22 --folder /var/www/myapp --jump bastion</span></span><span class="term-line"><span class="t-ok">✓ Connection &#039;production&#039; added successfully!</span></span><span class="term-line"><span class="term-prompt">~$</span> <span class="term-cmd">conn list</span></span><span class="term-line"><span class="t-cyan">┌─────┬────────────┬────────┬──────────────────┬──────┬──────────────────┬───────┐</span></span><span class="term-line"><span class="t-hl">│   # │ Alias      │ User   │ Host             │ Port │ Folder           │ Notes │</span></span><span class="term-line"><span class="t-cyan">├─────┼────────────┼────────┼──────────────────┼──────┼──────────────────┼───────┤</span></span><span class="term-line"><span class="t-cyan">│   </span><span class="t-ok">1</span><span class="t-dim"> │ bastion    │ ops    │ bastion.example… │ 22   │                  │ 🔐    │</span></span><span class="term-line"><span class="t-cyan">│   </span><span class="t-ok">2</span><span class="t-dim"> │ production │ deploy │ prod.example.com │ 22   │ /var/www/myapp   │ 📂 ↪  │</span></span><span class="term-line"><span class="t-cyan">│   </span><span class="t-ok">3</span><span class="t-dim"> │ staging    │ deploy │ 10.0.4.12        │ 2222 │ /var/www/staging │ 🔑 📂 │</span></span><span class="term-line"><span class="t-cyan">└─────┴────────────┴────────┴──────────────────┴──────┴──────────────────┴───────┘</span></span><span class="term-line"><span class="term-prompt">~$</span> <span class="term-cmd">conn to staging</span></span><span class="term-line"><span class="t-ok">Connecting to staging...</span></span><span class="term-line">  deploy@10.0.4.12:2222</span><span class="term-line"><span class="t-warn">  📂 /var/www/staging</span></span><span class="term-line"><span class="t-ok">  ✓ Password copied to clipboard!</span></span><span class="term-line"><span class="t-lime">deploy@staging:/var/www/staging$ </span><span class="t-hl">▍</span></span></pre><script type="application/json" class="term-script">[{"c":"conn add production deploy@prod.example.com:22 --folder /var/www/myapp --jump bastion"},{"o":[["✓ Connection 'production' added successfully!","ok"]],"d":400},{"c":"conn list"},{"o":[["┌─────┬────────────┬────────┬──────────────────┬──────┬──────────────────┬───────┐","cyan"]],"d":200},{"o":[["│   # │ Alias      │ User   │ Host             │ Port │ Folder           │ Notes │","hl"]],"d":80},{"o":[["├─────┼────────────┼────────┼──────────────────┼──────┼──────────────────┼───────┤","cyan"]],"d":80},{"o":[["│   ","cyan"],["1","ok"],[" │ bastion    │ ops    │ bastion.example… │ 22   │                  │ 🔐    │","dim"]],"d":120},{"o":[["│   ","cyan"],["2","ok"],[" │ production │ deploy │ prod.example.com │ 22   │ /var/www/myapp   │ 📂 ↪  │","dim"]],"d":120},{"o":[["│   ","cyan"],["3","ok"],[" │ staging    │ deploy │ 10.0.4.12        │ 2222 │ /var/www/staging │ 🔑 📂 │","dim"]],"d":120},{"o":[["└─────┴────────────┴────────┴──────────────────┴──────┴──────────────────┴───────┘","cyan"]],"d":80},{"wait":400},{"c":"conn to staging"},{"o":[["Connecting to staging...","ok"]],"d":300},{"o":"  deploy@10.0.4.12:2222","d":120},{"o":[["  📂 /var/www/staging","warn"]],"d":120},{"o":[["  ✓ Password copied to clipboard!","ok"]],"d":300},{"o":[["deploy@staging:/var/www/staging$ ","lime"],["▍","hl"]],"d":600}]</script></div>      <div class="annot annot-l" aria-hidden="true">the real output, replayed<svg viewBox="0 0 70 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8 C 22 10, 44 22, 60 40 M47 40 L61 41 L60 28"/></svg></div>
+    </div>
+    <div class="agents">
+      Works with
+      <ul><li>macOS</li><li>Linux</li><li>Bash 3.2+</li><li>zsh completion</li><li>Keychain</li><li>libsecret</li><li>pass</li><li>ProxyJump</li></ul>
+    </div>
+  </div>
+</section>
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Why</span>
+      <h2 id="you-know-the-name-of-the-server-not-its-address">You know the name of the server,<br>not its address.</h2>
+      <p>Production, staging, the bastion, the customer’s box on port 2222 that only takes a key: the addresses live in a note somewhere, the passwords somewhere else. conn keeps them in one place on your machine, and turns each one into a word.</p>
+    </div>
+    <div class="trio">
+      <div class="card reveal">
+        <div class="was">“what was the IP of staging?”</div>
+        <h3 id="an-alias-for-each">An alias for each</h3>
+        <p>User, host, port, identity file, jump host and folder, saved once — with a wizard or in one line.</p>
+      </div>
+      <div class="card reveal">
+        <div class="was">“where did I put that password?”</div>
+        <h3 id="in-the-keychain">In the keychain</h3>
+        <p>The macOS Keychain, libsecret or pass. Copied to the clipboard when you connect, never printed, never in the connections file.</p>
+      </div>
+      <div class="card reveal">
+        <div class="was">“which folder was the app in?”</div>
+        <h3 id="straight-to-work">Straight to work</h3>
+        <p>conn opens the session in the folder you saved, through the bastion you saved, with the key you saved.</p>
       </div>
     </div>
   </div>
-
-  <footer>
-    <p>Open source · MIT · <a href="https://github.com/andreapollastri/conn" target="_blank" rel="noopener">GitHub</a>
-    </p>
-    <p>Made by <a href="https://web.ap.it" target="_blank" rel="noopener">Andrea Pollastri</a></p>
-  </footer>
-
-  <script>
-    (function () {
-      const hamburger = document.getElementById('hamburger');
-      const navLinks = document.getElementById('nav-links');
-
-      hamburger.addEventListener('click', () => {
-        const open = navLinks.classList.toggle('open');
-        hamburger.classList.toggle('open', open);
-        hamburger.setAttribute('aria-expanded', open);
-      });
-
-      navLinks.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => {
-          navLinks.classList.remove('open');
-          hamburger.classList.remove('open');
-          hamburger.setAttribute('aria-expanded', 'false');
-        });
-      });
-
-      async function copyText(text, button) {
-        try {
-          if (navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(text);
-          } else {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-          }
-          button.textContent = 'Copied';
-          button.classList.add('copied');
-          setTimeout(() => {
-            button.textContent = 'Copy';
-            button.classList.remove('copied');
-          }, 1600);
-        } catch (_) {
-          button.textContent = 'Select manually';
-        }
-      }
-
-      document.querySelectorAll('[data-copy]').forEach((button) => {
-        button.addEventListener('click', () => {
-          const pre = button.parentElement.querySelector('pre');
-          if (pre) copyText(pre.textContent, button);
-        });
-      });
-
-      const sections = [...document.querySelectorAll('.docs-main section[id]')];
-      const sideLinks = [...document.querySelectorAll('.docs-nav a')];
-
-      function setActive() {
-        const y = window.scrollY + 120;
-        let current = sections[0]?.id;
-        for (const section of sections) {
-          if (section.offsetTop <= y) current = section.id;
-        }
-        sideLinks.forEach((link) => {
-          link.classList.toggle('active', link.getAttribute('href') === '#' + current);
-        });
-      }
-
-      setActive();
-      window.addEventListener('scroll', setActive, { passive: true });
-    })();
-  </script>
-  <script async src="https://stats.misterdev.it/i/e50aa636-8a4f-49f9-9db3-3f95c015db57.js"></script>
-  <noscript><img src="https://stats.misterdev.it/collect/pixel.gif?k=e50aa636-8a4f-49f9-9db3-3f95c015db57&p=/" width="1"
-      height="1" /></noscript>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="feature">
+      <div class="feature-text reveal">
+        <span class="eyebrow">01 — Keys</span>
+        <h2 id="keys-first-passwords-if-you-must">Keys first, passwords if you must</h2>
+        <p>Before every session conn checks that you have a key pair, and makes one with a single command — ed25519, or RSA 4096 if a server is old. A stored password is a convenience for the servers that still ask for one.</p>
+        <ul class="ticks">
+          <li><code>conn key create</code> — a new ed25519 pair, passphrase prompted</li>
+          <li><code>conn key public</code> — ready to paste into authorized_keys</li>
+          <li><code>conn reset &lt;alias&gt;</code> — when a host key changed</li>
+        </ul>
+        <a class="more" href="/docs/usage/">Usage <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="feature-media reveal">
+        <div class="term" data-term data-prompt="~$"><div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" data-term-title>conn — keys</span><span class="term-actions"><button type="button" data-term-replay aria-label="Replay"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Replay</span></button><button type="button" data-term-copy aria-label="Copy the commands" data-text="conn key create
+conn key public
+conn reset production"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copy</span></button></span></div><pre class="term-body" tabindex="0" aria-label="conn — keys"><span class="term-line"><span class="term-prompt">~$</span> <span class="term-cmd">conn key create</span></span><span class="term-line"><span class="t-dim">Generating public/private ed25519 key pair.</span></span><span class="term-line"><span class="t-dim">Your identification has been saved in ~/.ssh/id_ed25519</span></span><span class="term-line"><span class="term-prompt">~$</span> <span class="term-cmd">conn key public</span></span><span class="term-line"><span class="t-lime">ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFh3… andrea@macbook</span></span><span class="term-line"><span class="term-prompt">~$</span> <span class="term-cmd">conn reset production</span></span><span class="term-line"><span class="t-dim"># Host prod.example.com found: line 14</span></span><span class="term-line"><span class="t-ok">✓ SSH host key reset for &#039;production&#039;!</span></span></pre><script type="application/json" class="term-script">[{"c":"conn key create"},{"o":[["Generating public/private ed25519 key pair.","dim"]],"d":400},{"o":[["Your identification has been saved in ~/.ssh/id_ed25519","dim"]],"d":200},{"c":"conn key public"},{"o":[["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFh3… andrea@macbook","lime"]],"d":400},{"c":"conn reset production"},{"o":[["# Host prod.example.com found: line 14","dim"]],"d":300},{"o":[["✓ SSH host key reset for 'production'!","ok"]],"d":300}]</script></div>      </div>
+    </div>
+  </div>
+</section>
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="feature flip">
+      <div class="feature-text reveal">
+        <span class="eyebrow">02 — One file</span>
+        <h2 id="a-bash-script-you-can-read">A Bash script you can read</h2>
+        <p>conn is one file in <code>/usr/local/bin</code>. The servers live in <code>~/.ssh_connections.conf</code>, one line each, seven fields. It updates itself from GitHub, checks the download before it replaces anything, and completes aliases in bash and zsh.</p>
+        <ul class="ticks">
+          <li><code>conn update</code> — checked with <code>bash -n</code>, backed up, restored on failure</li>
+          <li><code>conn completion zsh</code> — aliases on Tab</li>
+          <li>Old configs migrate by themselves, passwords to the keychain</li>
+        </ul>
+        <a class="more" href="/docs/configuration/">Configuration <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="feature-media reveal">
+        <div class="code"><div class="code-bar"><span>~/.ssh_connections.conf</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code># ~/.ssh_connections.conf — alias|user|host|port|folder|identity|proxyjump
+bastion|ops|bastion.example.com|22||~/.ssh/id_ed25519|
+production|deploy|prod.example.com|22|/var/www/myapp||bastion
+staging|deploy|10.0.4.12|2222|/var/www/staging||</code></pre></div>      </div>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">And also</span>
+      <h2 id="every-command">Every command</h2>
+    </div>
+    <div class="connectors">
+              <a class="connector reveal" href="/docs/usage/"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg><span><b>conn add</b><span>A wizard, or one line with every option</span></span></a>
+              <a class="connector reveal" href="/docs/commands/"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18 8.58 3.9a1 1 0 0 1 0 1.83l-8.58 3.91a2 2 0 0 1-1.66 0L2.6 7.91a1 1 0 0 1 0-1.83l8.58-3.9a2 2 0 0 1 1.66 0Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg><span><b>conn list</b><span>Every server, with its notes</span></span></a>
+              <a class="connector reveal" href="/docs/usage/"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6M12 19h8"/></svg><span><b>conn to</b><span>The session, in the right folder</span></span></a>
+              <a class="connector reveal" href="/docs/commands/"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg><span><b>conn info</b><span>The details — never the password</span></span></a>
+              <a class="connector reveal" href="/docs/commands/"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span><b>conn edit</b><span>Change a server, keep its alias</span></span></a>
+              <a class="connector reveal" href="/docs/usage/"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg><span><b>conn key</b><span>Create, show and copy your keys</span></span></a>
+              <a class="connector reveal" href="/docs/self-update/"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span><b>conn update</b><span>The latest version, checked first</span></span></a>
+              <a class="connector reveal" href="/docs/production/"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09zM12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg><span><b>Then deploy</b><span>Laravel on your servers with Cipi</span></span></a>
+          </div>
+  </div>
+</section>
+<section class="section section-alt" id="quickstart">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Quickstart</span>
+      <h2 id="three-steps-thirty-seconds">Three steps, thirty seconds</h2>
+      <p>Install it, add a server, connect — then let Tab complete the aliases.</p>
+    </div>
+    <div class="qs" data-qs id="install-player-1"><div><ol class="qs-steps" role="tablist" aria-label="The installation, step by step"><li class="qs-step"><button type="button" role="tab" data-step="0" aria-selected="true" tabindex="0"><b>Install</b><small>One line: the installer drops <code>conn</code> into <code>/usr/local/bin</code>. Bash 3.2+, OpenSSH and a clipboard tool.</small></button></li><li class="qs-step"><button type="button" role="tab" data-step="1" aria-selected="false" tabindex="-1"><b>Add a server</b><small>With the wizard, or in one line with the folder, the key and the jump host.</small></button></li><li class="qs-step"><button type="button" role="tab" data-step="2" aria-selected="false" tabindex="-1"><b>Connect</b><small>By name, through the bastion, straight into the folder.</small></button></li><li class="qs-step"><button type="button" role="tab" data-step="3" aria-selected="false" tabindex="-1"><b>Completion</b><small>Aliases on Tab, in bash or zsh: one command adds the loader to your shell.</small></button></li></ol><p class="qs-after">Click the terminal to skip to the end of a step. The full walkthrough is in <a href="/docs/installation/">Installation</a>, production in <a href="/docs/production/">Production</a>.</p></div><div><div class="term" data-term data-prompt="~$"><div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" data-term-title>conn — install</span><span class="term-actions"><button type="button" data-term-replay aria-label="Replay"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Replay</span></button><button type="button" data-term-copy aria-label="Copy the commands" data-text="curl -fsSL https://conn.web.ap.it/setup.sh | bash"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copy</span></button></span></div><pre class="term-body" tabindex="0" aria-label="conn — install"><span class="term-line"><span class="term-prompt">~$</span> <span class="term-cmd">curl -fsSL https://conn.web.ap.it/setup.sh | bash</span></span><span class="term-line"><span class="t-cyan">=== Installing conn (SSH Connection Manager) ===</span></span><span class="term-line"><span class="t-warn">Downloading conn...</span></span><span class="term-line"><span class="t-dim">Checking the script (bash -n)</span><span class="term-progress" style="--p:1"></span> <span class="t-ok">done</span></span><span class="term-line"><span class="t-warn">Installing to /usr/local/bin/ ...</span></span><span class="term-line"><span class="t-ok">✓ conn installed successfully!</span></span></pre><script type="application/json" class="term-script">[{"c":"curl -fsSL https://conn.web.ap.it/setup.sh | bash"},{"o":[["=== Installing conn (SSH Connection Manager) ===","cyan"]],"d":300},{"o":[["Downloading conn...","warn"]],"d":300},{"bar":"Checking the script (bash -n)","ms":700},{"o":[["Installing to /usr/local/bin/ ...","warn"]],"d":300},{"o":[["✓ conn installed successfully!","ok"]],"d":300}]</script></div></div><script type="application/json" class="qs-data">[{"title":"conn — install","script":[{"c":"curl -fsSL https://conn.web.ap.it/setup.sh | bash"},{"o":[["=== Installing conn (SSH Connection Manager) ===","cyan"]],"d":300},{"o":[["Downloading conn...","warn"]],"d":300},{"bar":"Checking the script (bash -n)","ms":700},{"o":[["Installing to /usr/local/bin/ ...","warn"]],"d":300},{"o":[["✓ conn installed successfully!","ok"]],"d":300}]},{"title":"conn — add","script":[{"c":"conn add"},{"o":[["Type alias: ","warn"],"production"],"d":300},{"o":[["Type user (default: root): ","warn"],"deploy"],"d":200},{"o":[["Type host: ","warn"],"prod.example.com"],"d":200},{"o":[["Type remote folder (optional): ","warn"],"/var/www/myapp"],"d":200},{"o":[["ProxyJump host (optional): ","warn"],"bastion"],"d":200},{"o":[["✓ Connection 'production' added successfully!","ok"]],"d":300}]},{"title":"conn — connect","script":[{"c":"conn to production"},{"o":[["Connecting to production...","ok"]],"d":300},{"o":"  deploy@prod.example.com:22","d":120},{"o":[["  📂 /var/www/myapp","warn"]],"d":120},{"o":[["  ↪ bastion","warn"]],"d":120},{"o":[["deploy@prod:/var/www/myapp$ ","lime"]],"d":500}]},{"title":"conn — completion","script":[{"c":"conn completion zsh"},{"o":[["✓ zsh completion installed in ~/.zshrc.","ok"]],"d":300},{"c":"conn to pr","nocopy":true},{"o":[["production","lime"]],"d":400}]}]</script></div>    <p style="text-align:center;margin-top:44px"><a class="btn btn-primary" href="/docs/installation/">Read the full guide <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+  </div>
+</section>
+<section class="section" id="questions">
+  <div class="wrap">
+    <div class="section-head reveal"><span class="eyebrow">Questions</span><h2 id="asked-before-installing">Asked before installing</h2></div>
+    <div class="faq">
+      <details><summary>Is conn free?</summary><p>Yes. conn is open source under the MIT license: one Bash file, no dependencies beyond OpenSSH and a clipboard tool.</p></details><details><summary>Where are my passwords kept?</summary><p>Never in the connections file. In the macOS Keychain, in libsecret (<code>secret-tool</code>) or in <code>pass</code> — or, as a last resort, in <code>~/.ssh_connections.secrets</code> with mode 600. <code>conn info</code> says whether one is saved and never prints it; <code>conn to</code> copies it to the clipboard for the password prompt. Keys are better: <code>conn key create</code> makes one.</p></details><details><summary>Does it replace ~/.ssh/config?</summary><p>It sits next to it. conn keeps its servers in <code>~/.ssh_connections.conf</code> and calls <code>ssh</code> with the port, the identity file and the ProxyJump you saved — your <code>~/.ssh/config</code> still applies.</p></details><details><summary>Which systems?</summary><p>macOS and Linux, with Bash 3.2 or newer — the Bash that ships with macOS is fine. Windows only through WSL or Git Bash, without the Credential Manager.</p></details><details><summary>How does it stay up to date?</summary><p><code>conn update</code> downloads the latest commit, checks it with <code>bash -n</code>, keeps the previous copy as a backup and restores it if anything is wrong. <code>conn to</code> tells you, at most once a day, when there is a new version.</p></details>    </div>
+  </div>
+</section>
+<section class="cta-band">
+  <svg class="sketch-ring" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C76 3 97 22 96 50S74 97 48 96 3 76 4 49 26 5 52 6" fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round"/></svg>
+  <svg class="logo " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" class="logo-bg"/><path class="logo-line" d="M9 10.5 16.5 16 9 21.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path class="logo-line" d="M18.5 21.5H24" stroke-width="2.2" stroke-linecap="round"/></svg>  <h2 id="ssh-connections-one-command">SSH connections, one command.</h2>
+  <p>Open source, MIT. One Bash file, your servers, your keychain.</p>
+  <div style="margin-top:32px"><div class="install"><span class="prompt" aria-hidden="true">$</span><code id="install-cta">curl -fsSL https://conn.web.ap.it/setup.sh | bash</code><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div></div>
+  <div class="hero-cta"><a class="btn btn-primary" href="/docs/installation/">Get started <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="https://github.com/andreapollastri/conn"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg> Star on GitHub</a></div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <section class="family" aria-labelledby="family-title" data-family><div class="family-head"><div><p class="family-kicker"><span class="family-dots" aria-hidden="true"><i style="background:#5b6b52"></i><i style="background:#a3e635"></i><i style="background:#fde047"></i><i style="background:#d946ef"></i><i style="background:#c41e3a"></i><i style="background:#8b5cf6"></i><i style="background:#3b82f6"></i><i style="background:#fb923c"></i><i style="background:#2dd4bf"></i><i style="background:#ec4899"></i><i style="background:#2dd4a0"></i></span>The family · 11 open-source projects</p><h4 id="family-title">Tools for Laravel and PHP teams, made to work together.</h4></div><div class="family-controls"><button type="button" class="family-arrow" data-family-prev aria-label="Previous projects"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="family-arrow" data-family-play aria-label="Pause the carousel" aria-pressed="false"><svg class="i-pause" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10-6.5a1 1 0 0 0 0-1.72l-10-6.5A1 1 0 0 0 8 5.5z"/></svg></button><button type="button" class="family-arrow" data-family-next aria-label="Next projects"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div><div class="family-viewport" tabindex="0" aria-label="The projects of the family — scroll sideways"><ul class="family-track" data-family-track><li class="family-card" style="--fam:#5b6b52;--fam-tile:#F2F4F1"><a href="https://cipi.sh/"><span class="family-glow" aria-hidden="true"></span><span class="family-top"><img class="family-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20role%3D%22img%22%20aria-label%3D%22Cipi%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23F2F4F1%22%2F%3E%3Crect%20x%3D%22.5%22%20y%3D%22.5%22%20width%3D%2231%22%20height%3D%2231%22%20rx%3D%226.5%22%20fill%3D%22none%22%20stroke%3D%22%2311140f%22%20stroke-opacity%3D%22.12%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2220.5%22%20text-anchor%3D%22middle%22%20font-family%3D%22ui-sans-serif%2Csystem-ui%2C-apple-system%2CSegoe%20UI%2Csans-serif%22%20font-size%3D%2211.5%22%20font-weight%3D%22800%22%20letter-spacing%3D%22-.4%22%20fill%3D%22%2311140f%22%3Ecipi%3C%2Ftext%3E%3C%2Fsvg%3E" alt="" width="44" height="44" loading="lazy"></span><span class="family-name">Cipi</span><span class="family-tagline">The self-hosted deploy platform for Laravel and PHP</span><span class="family-url">cipi.sh <span aria-hidden="true">→</span></span></a></li><li class="family-card" style="--fam:#a3e635;--fam-tile:#111a08"><a href="https://studio.web.ap.it/"><span class="family-glow" aria-hidden="true"></span><span class="family-top"><img class="family-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20role%3D%22img%22%20aria-label%3D%22Studio%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23111a08%22%2F%3E%3Cg%20fill%3D%22%23a3e635%22%3E%3Ccircle%20cx%3D%2210.5%22%20cy%3D%2217.5%22%20r%3D%225.5%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2213%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%2223.5%22%20cy%3D%2217.5%22%20r%3D%225%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%2218.5%22%20width%3D%2223.5%22%20height%3D%226.5%22%20rx%3D%223.25%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23111a08%22%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%229.2%22%20r%3D%221.1%22%2F%3E%3Crect%20x%3D%2216.4%22%20y%3D%2210%22%20width%3D%221.2%22%20height%3D%222.2%22%20rx%3D%22.6%22%2F%3E%3Crect%20x%3D%229.9%22%20y%3D%2215.2%22%20width%3D%221.8%22%20height%3D%223.2%22%20rx%3D%22.8%22%2F%3E%3Crect%20x%3D%2222.3%22%20y%3D%2215.2%22%20width%3D%221.8%22%20height%3D%223.2%22%20rx%3D%22.8%22%2F%3E%3Crect%20x%3D%2211.8%22%20y%3D%2212%22%20width%3D%2210.4%22%20height%3D%229.2%22%20rx%3D%222.4%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23a3e635%22%3E%3Ccircle%20cx%3D%2214.9%22%20cy%3D%2215.6%22%20r%3D%221.25%22%2F%3E%3Ccircle%20cx%3D%2219.1%22%20cy%3D%2215.6%22%20r%3D%221.25%22%2F%3E%3Crect%20x%3D%2214.6%22%20y%3D%2218.4%22%20width%3D%224.8%22%20height%3D%221.15%22%20rx%3D%22.575%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="" width="44" height="44" loading="lazy"></span><span class="family-name">Studio</span><span class="family-tagline">Claude Code for your Laravel team, on your server</span><span class="family-url">studio.web.ap.it <span aria-hidden="true">→</span></span></a></li><li class="family-card" style="--fam:#fde047;--fam-tile:#0a0a0a"><a href="https://larapilot.web.ap.it/"><span class="family-glow" aria-hidden="true"></span><span class="family-top"><img class="family-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227.5%22%20fill%3D%22%230a0a0a%22%2F%3E%3Cg%20fill%3D%22%23fafaf7%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%224.9%22%20r%3D%221.6%22%2F%3E%3Crect%20x%3D%2215.2%22%20y%3D%226%22%20width%3D%221.6%22%20height%3D%223.8%22%20rx%3D%22.8%22%2F%3E%3Crect%20x%3D%224.6%22%20y%3D%2214.2%22%20width%3D%222.8%22%20height%3D%225.2%22%20rx%3D%221.2%22%2F%3E%3Crect%20x%3D%2224.6%22%20y%3D%2214.2%22%20width%3D%222.8%22%20height%3D%225.2%22%20rx%3D%221.2%22%2F%3E%3Crect%20x%3D%227.4%22%20y%3D%229.4%22%20width%3D%2217.2%22%20height%3D%2215.8%22%20rx%3D%223.6%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%230a0a0a%22%3E%3Ccircle%20cx%3D%2212.7%22%20cy%3D%2215.6%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2219.3%22%20cy%3D%2215.6%22%20r%3D%222%22%2F%3E%3Crect%20x%3D%2212.3%22%20y%3D%2220.3%22%20width%3D%227.4%22%20height%3D%221.7%22%20rx%3D%22.85%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="" width="44" height="44" loading="lazy"></span><span class="family-name">Larapilot</span><span class="family-tagline">From an idea to tested code, spec-driven with AI</span><span class="family-url">larapilot.web.ap.it <span aria-hidden="true">→</span></span></a></li><li class="family-card" style="--fam:#d946ef;--fam-tile:#151820"><a href="https://hackly.web.ap.it/"><span class="family-glow" aria-hidden="true"></span><span class="family-top"><img class="family-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20role%3D%22img%22%20aria-label%3D%22Hackly%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23151820%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22%23c026d3%22%20stroke-width%3D%221.2%22%20opacity%3D%22.35%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%226.5%22%20fill%3D%22none%22%20stroke%3D%22%23c026d3%22%20stroke-width%3D%221.2%22%20opacity%3D%22.55%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%223%22%20fill%3D%22%23c026d3%22%2F%3E%3Cpath%20d%3D%22M16%2016%20L16%205%20A11%2011%200%200%201%2025.5%2020.5%20Z%22%20fill%3D%22%23c026d3%22%20opacity%3D%22.28%22%2F%3E%3Cpath%20d%3D%22M16%204v3M16%2025v3M4%2016h3M25%2016h3%22%20stroke%3D%22%23f4f6f9%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="44" height="44" loading="lazy"></span><span class="family-name">Hackly</span><span class="family-tagline">Scan your domains and code, triage, prove it</span><span class="family-url">hackly.web.ap.it <span aria-hidden="true">→</span></span></a></li><li class="family-card" style="--fam:#c41e3a;--fam-tile:#14181f"><a href="https://checkpoint.web.ap.it/"><span class="family-glow" aria-hidden="true"></span><span class="family-top"><img class="family-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20role%3D%22img%22%20aria-label%3D%22Checkpoint%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2314181f%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%226%22%20width%3D%223.5%22%20height%3D%2220%22%20rx%3D%221%22%20fill%3D%22%23c41e3a%22%2F%3E%3Cpath%20fill%3D%22%23f7f8fa%22%20d%3D%22M12.2%2016.2%2017.1%2021l7.7-10.4-2.1-1.55-5.55%207.5-2.85-2.85z%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%2214.5%22%20width%3D%2222%22%20height%3D%221.2%22%20fill%3D%22%23c41e3a%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E" alt="" width="44" height="44" loading="lazy"></span><span class="family-name">Checkpoint</span><span class="family-tagline">A Laravel security scanner in one Artisan command</span><span class="family-url">checkpoint.web.ap.it <span aria-hidden="true">→</span></span></a></li><li class="family-card" style="--fam:#8b5cf6;--fam-tile:#0a0a0a"><a href="https://boogle.web.ap.it/"><span class="family-glow" aria-hidden="true"></span><span class="family-top"><img class="family-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cstyle%3E.b%7Bfill%3A%230a0a0a%7D.f%7Bfill%3A%23fff%7D.e%7Bfill%3A%237c3aed%7D%40media%20%28prefers-color-scheme%3Adark%29%7B.b%7Bfill%3A%23fafafa%7D.f%7Bfill%3A%230a0a0a%7D.e%7Bfill%3A%23a78bfa%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22b%22%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%2F%3E%3Cpath%20class%3D%22f%22%20d%3D%22M9%208h2v2H9zM21%208h2v2h-2zM11%2010h2v2h-2zM19%2010h2v2h-2zM9%2012h14v2H9zM7%2014h4v2H7zM13%2014h6v2h-6zM21%2014h4v2h-4zM5%2016h22v2H5zM5%2018h2v4H5zM9%2018h14v2H9zM25%2018h2v4h-2zM9%2020h2v2H9zM21%2020h2v2h-2zM11%2022h4v2h-4zM17%2022h4v2h-4z%22%2F%3E%3Cpath%20class%3D%22e%22%20d%3D%22M11%2014h2v2h-2zM19%2014h2v2h-2z%22%2F%3E%3C%2Fsvg%3E" alt="" width="44" height="44" loading="lazy"></span><span class="family-name">Boogle</span><span class="family-tagline">Exceptions and uptime of your Laravel apps</span><span class="family-url">boogle.web.ap.it <span aria-hidden="true">→</span></span></a></li><li class="family-card" style="--fam:#3b82f6;--fam-tile:#10161f"><a href="https://newsletter.web.ap.it/"><span class="family-glow" aria-hidden="true"></span><span class="family-top"><img class="family-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cstyle%3E.b%7Bfill%3A%2310161f%7D.f%7Bfill%3A%23fff%7D.e%7Bfill%3A%233b82f6%7D%40media%20%28prefers-color-scheme%3Adark%29%7B.b%7Bfill%3A%23f2f5fa%7D.f%7Bfill%3A%2310161f%7D.e%7Bfill%3A%231d6fd8%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22b%22%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%2F%3E%3Cpath%20class%3D%22f%22%20d%3D%22M7%2010h18a1%201%200%200%201%201%201v11a1%201%200%200%201-1%201H7a1%201%200%200%201-1-1V11a1%201%200%200%201%201-1z%22%2F%3E%3Cpath%20class%3D%22e%22%20d%3D%22M6.3%2010.5%2016%2018l9.7-7.5A1%201%200%200%200%2025%2010H7a1%201%200%200%200-.7.5z%22%2F%3E%3C%2Fsvg%3E" alt="" width="44" height="44" loading="lazy"></span><span class="family-name">Newsletter</span><span class="family-tagline">Email newsletters, automations and A/B tests</span><span class="family-url">newsletter.web.ap.it <span aria-hidden="true">→</span></span></a></li><li class="family-card" style="--fam:#fb923c;--fam-tile:#12151c"><a href="https://johnny.web.ap.it/"><span class="family-glow" aria-hidden="true"></span><span class="family-top"><img class="family-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20role%3D%22img%22%20aria-label%3D%22Johnny%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2312151c%22%2F%3E%3Cg%20transform%3D%22translate%286.4%206.4%29%20scale%28.8%29%22%20fill%3D%22none%22%20stroke%3D%22%23fb923c%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%208a2%202%200%200%200-1-1.73l-7-4a2%202%200%200%200-2%200l-7%204A2%202%200%200%200%203%208v8a2%202%200%200%200%201%201.73l7%204a2%202%200%200%200%202%200l7-4A2%202%200%200%200%2021%2016Z%22%2F%3E%3Cpath%20d%3D%22m3.3%207%208.7%205%208.7-5M12%2022V12%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="" width="44" height="44" loading="lazy"></span><span class="family-name">Johnny</span><span class="family-tagline">S3-compatible storage on your own VPS</span><span class="family-url">johnny.web.ap.it <span aria-hidden="true">→</span></span></a></li><li class="family-card" style="--fam:#2dd4bf;--fam-tile:#0c1929"><a href="https://indiestats.web.ap.it/"><span class="family-glow" aria-hidden="true"></span><span class="family-top"><img class="family-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230C1929%22%2F%3E%3Cpath%20d%3D%22M7.5%2021.5%20L12.5%2014.5%20L17%2018.5%20L24.5%209.5%22%20stroke%3D%22%232DD4BF%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20%2F%3E%3Ccircle%20cx%3D%2224.5%22%20cy%3D%229.5%22%20r%3D%221.6%22%20fill%3D%22%232DD4BF%22%2F%3E%3C%2Fsvg%3E" alt="" width="44" height="44" loading="lazy"></span><span class="family-name">IndieStats</span><span class="family-tagline">Privacy-friendly web analytics, no cookies</span><span class="family-url">indiestats.web.ap.it <span aria-hidden="true">→</span></span></a></li><li class="family-card" style="--fam:#ec4899;--fam-tile:#1f0a16"><a href="https://checkin.web.ap.it/"><span class="family-glow" aria-hidden="true"></span><span class="family-top"><img class="family-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20role%3D%22img%22%20aria-label%3D%22Checkin%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%231f0a16%22%2F%3E%3Cpath%20d%3D%22M10%2014.2v-3.1a5.4%205.4%200%200%201%2010.8%200v3.1%22%20fill%3D%22none%22%20stroke%3D%22%23ec4899%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%225.8%22%20y%3D%2213%22%20width%3D%2219.2%22%20height%3D%2214%22%20rx%3D%224.2%22%20fill%3D%22%23ec4899%22%2F%3E%3Ccircle%20cx%3D%2212.1%22%20cy%3D%2218.6%22%20r%3D%221.35%22%20fill%3D%22%231f0a16%22%2F%3E%3Ccircle%20cx%3D%2218.7%22%20cy%3D%2218.6%22%20r%3D%221.35%22%20fill%3D%22%231f0a16%22%2F%3E%3Ccircle%20cx%3D%229.7%22%20cy%3D%2221.3%22%20r%3D%221.05%22%20fill%3D%22%23f9a8d4%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2221.3%22%20r%3D%221.05%22%20fill%3D%22%23f9a8d4%22%2F%3E%3Cpath%20d%3D%22M13%2021.4q2.4%202.3%204.8%200%22%20fill%3D%22none%22%20stroke%3D%22%231f0a16%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2225.9%22%20cy%3D%2225.9%22%20r%3D%224.3%22%20fill%3D%22%23fbcfe8%22%20stroke%3D%22%231f0a16%22%20stroke-width%3D%221.3%22%2F%3E%3Cpath%20d%3D%22M24%2026l1.25%201.25%202.4-2.6%22%20fill%3D%22none%22%20stroke%3D%22%231f0a16%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="44" height="44" loading="lazy"></span><span class="family-name">Checkin</span><span class="family-tagline">One account and single sign-on for every app</span><span class="family-url">checkin.web.ap.it <span aria-hidden="true">→</span></span></a></li><li class="family-card is-here" style="--fam:#2dd4a0;--fam-tile:#0b1f1c"><a href="https://conn.web.ap.it/" aria-current="page"><span class="family-glow" aria-hidden="true"></span><span class="family-top"><img class="family-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230B1F1C%22%2F%3E%3Cpath%20d%3D%22M9%2010.5%20L16.5%2016%20L9%2021.5%22%20stroke%3D%22%232DD4A0%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cline%20x1%3D%2218.5%22%20y1%3D%2221.5%22%20x2%3D%2224%22%20y2%3D%2221.5%22%20stroke%3D%22%232DD4A0%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt="" width="44" height="44" loading="lazy"><span class="family-here">You are here</span></span><span class="family-name">Conn</span><span class="family-tagline">SSH connections by alias, from one Bash script</span><span class="family-url">conn.web.ap.it <span aria-hidden="true">→</span></span></a></li></ul></div></section>    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/"><svg class="logo " viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" class="logo-bg"/><path class="logo-line" d="M9 10.5 16.5 16 9 21.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path class="logo-line" d="M18.5 21.5H24" stroke-width="2.2" stroke-linecap="round"/></svg><span>conn</span></a>
+        <p>SSH connections by alias, keys and passwords, from one Bash script.<br>Open source, MIT. Made in Milan by <a href="https://web.ap.it">Andrea Pollastri</a>.</p>
+      </div>
+      <div><h4>Start</h4><ul><li><a href="/docs/installation/">Installation</a></li><li><a href="/docs/usage/">Usage</a></li><li><a href="/docs/self-update/">Self-update</a></li><li><a href="/docs/uninstallation/">Uninstall</a></li></ul></div>
+      <div><h4>Docs</h4><ul><li><a href="/docs/commands/">Commands</a></li><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/production/">Production</a></li><li><a href="/setup.sh">setup.sh</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/andreapollastri/conn">GitHub</a></li><li><a href="https://github.com/andreapollastri/conn/issues">Issues</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Andrea Pollastri · MIT License</span><span><a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></span></div>
+  </div>
+</footer>
+<div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
+  <div class="search-panel">
+    <label class="search-input"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="sr-only">Search the docs</span><input type="search" placeholder="Search the docs — snippet, filters, goals, API…" autocomplete="off" spellcheck="false"></label>
+    <div class="search-results" role="listbox" aria-label="Results"></div>
+    <div class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></div>
+  </div>
+</div>
+<script src="/assets/site.js?v=58ac8d1fce" defer></script>
 </body>
-
 </html>

@@ -1,6 +1,6 @@
 # conn — SSH Connection Manager
 
-**A lightweight, zero-dependency Bash tool to manage SSH connections with aliases.**
+**A lightweight, zero-dependency Bash tool to manage SSH connections with aliases.** Documentation: **[conn.web.ap.it](https://conn.web.ap.it/)**.
 
 Stop memorizing hosts, usernames and ports.  
 Store every server under a short alias and connect with a single command.
@@ -136,6 +136,22 @@ Useful when you get a _"WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED"_ error:
 ```bash
 conn reset myserver
 ```
+
+---
+
+## Self-update
+
+```bash
+conn update
+```
+
+Updates `conn` from GitHub without replacing the command by hand. When `conn` lives in `/usr/local/bin`, the command asks for `sudo`.
+
+- It resolves the latest commit through the GitHub API, rather than a branch URL a CDN may still be serving stale.
+- The download goes to a temporary file, is checked with `bash -n`, installed with mode `755` and checked again before it replaces the current command.
+- The previous copy stays as `/usr/local/bin/conn.backup`; if the check fails, it is restored automatically.
+
+If an installation is ever damaged, install the copy of a clone explicitly: `sudo install -m 755 path/to/conn/src/conn /usr/local/bin/conn`.
 
 ---
 
