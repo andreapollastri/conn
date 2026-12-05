@@ -1,0 +1,15 @@
+{
+    "install": "/docs/installation/",
+    "quickstart": "/docs/usage/",
+    "commands": "/docs/commands/",
+    "add": "/docs/usage/#adding-a-connection",
+    "connect": "/docs/usage/#connecting",
+    "keys": "/docs/usage/#managing-ssh-keys",
+    "updates": "/docs/self-update/",
+    "config": "/docs/configuration/",
+    "secrets": "/docs/configuration/",
+    "completion": "/docs/installation/#shell-completion-optional",
+    "uninstall": "/docs/uninstallation/",
+    "cipi": "/docs/production/",
+    "docs": "/docs/"
+}

@@ -1,0 +1,3 @@
+// Old anchors of the home page (conn.web.ap.it/#…), and the page each one lives on now. Built by build.php from legacy.json.
+window.CONN_LEGACY = {"install":"/docs/installation/","quickstart":"/docs/usage/","commands":"/docs/commands/","add":"/docs/usage/#adding-a-connection","connect":"/docs/usage/#connecting","keys":"/docs/usage/#managing-ssh-keys","updates":"/docs/self-update/","config":"/docs/configuration/","secrets":"/docs/configuration/","completion":"/docs/installation/#shell-completion-optional","uninstall":"/docs/uninstallation/","cipi":"/docs/production/","docs":"/docs/"};
+(function () { var h = location.hash.slice(1), to = h && window.CONN_LEGACY[decodeURIComponent(h)]; if (to) location.replace(to); })();

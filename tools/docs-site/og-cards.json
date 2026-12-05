@@ -1,0 +1,68 @@
+[
+    {
+        "slug": "404.html",
+        "title": "Page not found",
+        "kicker": "conn",
+        "path": "/404.html"
+    },
+    {
+        "slug": "home",
+        "title": "SSH connections, {one command.}",
+        "kicker": "One Bash script for every server",
+        "path": "/"
+    },
+    {
+        "slug": "docs",
+        "title": "Overview",
+        "kicker": "Docs · Start",
+        "path": "/docs/"
+    },
+    {
+        "slug": "requirements",
+        "title": "Requirements",
+        "kicker": "Docs · Start",
+        "path": "/docs/requirements/"
+    },
+    {
+        "slug": "installation",
+        "title": "Installation",
+        "kicker": "Docs · Start",
+        "path": "/docs/installation/"
+    },
+    {
+        "slug": "commands",
+        "title": "Commands",
+        "kicker": "Docs · Use it",
+        "path": "/docs/commands/"
+    },
+    {
+        "slug": "usage",
+        "title": "Usage",
+        "kicker": "Docs · Use it",
+        "path": "/docs/usage/"
+    },
+    {
+        "slug": "self-update",
+        "title": "Self-update",
+        "kicker": "Docs · Use it",
+        "path": "/docs/self-update/"
+    },
+    {
+        "slug": "configuration",
+        "title": "Configuration",
+        "kicker": "Docs · Set it up",
+        "path": "/docs/configuration/"
+    },
+    {
+        "slug": "production",
+        "title": "Take it to production",
+        "kicker": "Docs · Set it up",
+        "path": "/docs/production/"
+    },
+    {
+        "slug": "uninstallation",
+        "title": "Uninstallation",
+        "kicker": "Docs · Set it up",
+        "path": "/docs/uninstallation/"
+    }
+]

@@ -1,0 +1,407 @@
+# conn  — the documentation
+
+Source: https://conn.web.ap.it/
+
+# conn — SSH connections, one command
+
+URL: https://conn.web.ap.it/
+
+conn is an open-source, single-file Bash CLI for SSH: servers by alias, keys, ProxyJump, a remote folder to land in, and passwords in the OS keychain — then conn to production.
+
+mainSelf-updating, shell completion, passwords in the keychain
+ SSH connections,one command.
+
+ conn keeps every server under a short alias — user, host, port, the key, the jump host, the folder to land in — and opens it with conn to production. Passwords stay in the OS keychain, never in a file. One Bash script, nothing else to install.
+
+ Install conn
+ Watch a session
+
+ $curl -fsSL https://conn.web.ap.it/setup.sh | bash
+ then conn add
+
+ Add a server. Give it a name. Never type it again.
+
+ conn — a session
+~$ conn add production deploy@prod.example.com:22 --folder /var/www/myapp --jump bastion
+✓ Connection 'production' added successfully!
+~$ conn list
+┌─────┬────────────┬────────┬──────────────────┬──────┬──────────────────┬───────┐
+│ # │ Alias │ User │ Host │ Port │ Folder │ Notes │
+├─────┼────────────┼────────┼──────────────────┼──────┼──────────────────┼───────┤
+│ 1 │ bastion │ ops │ bastion.example… │ 22 │ │ 🔐 │
+│ 2 │ production │ deploy │ prod.example.com │ 22 │ /var/www/myapp │ 📂 ↪ │
+│ 3 │ staging │ deploy │ 10.0.4.12 │ 2222 │ /var/www/staging │ 🔑 📂 │
+└─────┴────────────┴────────┴──────────────────┴──────┴──────────────────┴───────┘
+~$ conn to staging
+Connecting to staging...
+ deploy@10.0.4.12:2222
+ 📂 /var/www/staging
+ ✓ Password copied to clipboard!
+deploy@staging:/var/www/staging$ ▍
+
+ the real output, replayed
+
+ Works with
+ macOS
+Linux
+Bash 3.2+
+zsh completion
+Keychain
+libsecret
+pass
+ProxyJump
+
+ Why
+ You know the name of the server,
+not its address.
+
+ Production, staging, the bastion, the customer’s box on port 2222 that only takes a key: the addresses live in a note somewhere, the passwords somewhere else. conn keeps them in one place on your machine, and turns each one into a word.
+
+ “what was the IP of staging?”
+
+ An alias for each
+
+ User, host, port, identity file, jump host and folder, saved once — with a wizard or in one line.
+
+ “where did I put that password?”
+
+ In the keychain
+
+ The macOS Keychain, libsecret or pass. Copied to the clipboard when you connect, never printed, never in the connections file.
+
+ “which folder was the app in?”
+
+ Straight to work
+
+ conn opens the session in the folder you saved, through the bastion you saved, with the key you saved.
+
+ 01 — Keys
+ Keys first, passwords if you must
+
+ Before every session conn checks that you have a key pair, and makes one with a single command — ed25519, or RSA 4096 if a server is old. A stored password is a convenience for the servers that still ask for one.
+
+ conn key create — a new ed25519 pair, passphrase prompted
+
+ conn key public — ready to paste into authorized_keys
+
+ conn reset <alias> — when a host key changed
+
+ Usage
+
+ conn — keys
+~$ conn key create
+Generating public/private ed25519 key pair.
+Your identification has been saved in ~/.ssh/id_ed25519
+~$ conn key public
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFh3… andrea@macbook
+~$ conn reset production
+# Host prod.example.com found: line 14
+✓ SSH host key reset for 'production'!
+
+ 02 — One file
+ A Bash script you can read
+
+ conn is one file in /usr/local/bin. The servers live in ~/.ssh_connections.conf, one line each, seven fields. It updates itself from GitHub, checks the download before it replaces anything, and completes aliases in bash and zsh.
+
+ conn update — checked with bash -n, backed up, restored on failure
+
+ conn completion zsh — aliases on Tab
+
+ Old configs migrate by themselves, passwords to the keychain
+
+ Configuration
+
+ ~/.ssh_connections.conf
+# ~/.ssh_connections.conf — alias|user|host|port|folder|identity|proxyjump
+bastion|ops|bastion.example.com|22||~/.ssh/id_ed25519|
+production|deploy|prod.example.com|22|/var/www/myapp||bastion
+staging|deploy|10.0.4.12|2222|/var/www/staging||
+
+ And also
+ Every command
+
+ conn addA wizard, or one line with every option
+ conn listEvery server, with its notes
+ conn toThe session, in the right folder
+ conn infoThe details — never the password
+ conn editChange a server, keep its alias
+ conn keyCreate, show and copy your keys
+ conn updateThe latest version, checked first
+ Then deployLaravel on your servers with Cipi
+
+ Quickstart
+ Three steps, thirty seconds
+
+ Install it, add a server, connect — then let Tab complete the aliases.
+
+Click the terminal to skip to the end of a step. The full walkthrough is in Installation, production in Production.
+
+conn — install
+~$ curl -fsSL https://conn.web.ap.it/setup.sh | bash
+=== Installing conn (SSH Connection Manager) ===
+Downloading conn...
+Checking the script (bash -n) done
+Installing to /usr/local/bin/ ...
+✓ conn installed successfully!
+
+ Read the full guide
+
+ QuestionsAsked before installing
+
+ Is conn free?
+Yes. conn is open source under the MIT license: one Bash file, no dependencies beyond OpenSSH and a clipboard tool.
+Where are my passwords kept?
+Never in the connections file. In the macOS Keychain, in libsecret (secret-tool) or in pass — or, as a last resort, in ~/.ssh_connections.secrets with mode 600. conn info says whether one is saved and never prints it; conn to copies it to the clipboard for the password prompt. Keys are better: conn key create makes one.
+Does it replace ~/.ssh/config?
+It sits next to it. conn keeps its servers in ~/.ssh_connections.conf and calls ssh with the port, the identity file and the ProxyJump you saved — your ~/.ssh/config still applies.
+Which systems?
+macOS and Linux, with Bash 3.2 or newer — the Bash that ships with macOS is fine. Windows only through WSL or Git Bash, without the Credential Manager.
+How does it stay up to date?
+conn update downloads the latest commit, checks it with bash -n, keeps the previous copy as a backup and restores it if anything is wrong. conn to tells you, at most once a day, when there is a new version.
+
+ SSH connections, one command.
+
+ Open source, MIT. One Bash file, your servers, your keychain.
+
+ $curl -fsSL https://conn.web.ap.it/setup.sh | bash
+
+ Get started Star on GitHub
+
+---
+
+# Overview
+
+URL: https://conn.web.ap.it/docs/
+
+SSH connections by alias, from one Bash script: keys, ProxyJump, folders and passwords in the OS keychain.
+
+Install itOne line, into /usr/local/bin.
+ Add a serverA wizard, or one command with every option.
+ Every commandadd, list, to, info, edit, keys, update…
+ PasswordsIn the macOS Keychain, libsecret or pass — never in the file.
+
+conn is a single-file Bash script that wraps ssh with a human-friendly interface. It stores your server definitions in ~/.ssh_connections.conf and exposes a clean CLI to add, list, edit, connect to, and remove them — plus SSH key management, ProxyJump/IdentityFile, shell completion, and auto-update.
+
+Terminal
+conn to production # SSH into "production" in one shot
+conn list # Pretty-printed table of all servers
+conn add # Interactive wizard
+conn add prod deploy@host:22 --folder /var/www # One-shot add
+conn update # Pull the latest version from GitHub
+
+---
+
+# Requirements
+
+URL: https://conn.web.ap.it/docs/requirements/
+
+macOS or any Unix-like systemBash 3.2+ (macOS system Bash is fine)OpenSSH clientClipboard support — pbcopy on macOS; xclip, xsel, or wl-copy on LinuxWindow…
+
+macOS or any Unix-like system
+Bash 3.2+ (macOS system Bash is fine)
+OpenSSH client
+Clipboard support — pbcopy on macOS; xclip, xsel, or wl-copy on Linux
+Windows is supported only through WSL or Git Bash, with the limitations above
+
+---
+
+# Installation
+
+URL: https://conn.web.ap.it/docs/installation/
+
+One line: the installer drops conn into /usr/local/bin.
+
+Quick install (one-liner)
+
+Terminal
+curl -fsSL https://conn.web.ap.it/setup.sh | bash
+
+Downloads and installs conn to /usr/local/bin
+
+Shell completion (optional)
+
+Terminal
+# bash
+conn completion bash
+
+# zsh
+conn completion zsh
+
+The command adds an idempotent loader to the shell configuration file. Open a new terminal or run the source command it prints. Use conn completion zsh --print (or bash --print) only when you need the raw completion script.
+
+---
+
+# Commands
+
+URL: https://conn.web.ap.it/docs/commands/
+
+Every command, in one table.
+
+CommandDescription
+conn addInteractive wizard to save a new connection
+conn add <alias> <user@host[:port]> [options]One-shot add (--folder, --identity, --jump, --password)
+conn listPrint all connections in a formatted table
+conn info <alias>Show details for a connection (password never printed)
+conn to <alias>Open an SSH session by alias
+conn edit <alias>Modify an existing connection
+conn remove <alias>Delete a connection (with confirmation)
+conn reset <alias>Remove stale host keys (ssh-keygen -R)
+conn key <action>Manage SSH keys — public, private, create [--rsa]
+conn updateSelf-update from GitHub
+conn completion [bash\|zsh]Install idempotent shell completion
+conn helpPrint usage reference
+
+---
+
+# Usage
+
+URL: https://conn.web.ap.it/docs/usage/
+
+Add a connection, list them, connect, manage keys, reset a host key.
+
+Adding a connection
+
+Interactive:
+
+Terminal
+conn add
+
+Text
+Type alias: production
+Type user (default: root): deploy
+Type host: prod.example.com
+Type port (default: 22): 22
+Password (optional — stored in secret store, copied to clipboard on connect):
+Type remote folder (optional): /var/www/myapp
+Identity file (optional, e.g. ~/.ssh/id_ed25519):
+ProxyJump host (optional): bastion
+
+One-shot:
+
+Terminal
+conn add production deploy@prod.example.com:22 \
+ --folder /var/www/myapp \
+ --identity ~/.ssh/id_ed25519 \
+ --jump bastion
+
+Listing servers
+
+Terminal
+conn list
+
+Notes column:
+
+🔑 saved password (in OS secret store)
+📂 remote folder
+🔐 custom identity file
+↪ ProxyJump
+
+Connecting
+
+Terminal
+conn to production
+
+Before opening the SSH session, conn will:
+
+Verify that an SSH key pair exists (id_ed25519, id_ecdsa, or id_rsa)
+Check for available script updates at most once every 24 hours
+Copy the saved password to the clipboard (if one is stored)
+Hand off to ssh with optional -i / -J, and auto-cd into the remote folder
+
+Managing SSH keys
+
+Terminal
+conn key public # Print your public key
+conn key create # Generate a new ed25519 key pair (passphrase prompted)
+conn key create --rsa # Generate a 4096-bit RSA key pair instead
+conn key private # Print your private key (requires typing YES)
+
+Resetting a host key
+
+Useful when you get a _"WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED"_ error:
+
+Terminal
+conn reset myserver
+
+---
+
+# Self-update
+
+URL: https://conn.web.ap.it/docs/self-update/
+
+conn update: the latest version from GitHub, checked before it replaces the current one.
+
+Terminal
+conn update
+
+Updates conn from GitHub without replacing the command by hand. When conn lives in /usr/local/bin, the command asks for sudo.
+
+It resolves the latest commit through the GitHub API, rather than a branch URL a CDN may still be serving stale.
+The download goes to a temporary file, is checked with bash -n, installed with mode 755 and checked again before it replaces the current command.
+The previous copy stays as /usr/local/bin/conn.backup; if the check fails, it is restored automatically.
+
+If an installation is ever damaged, install the copy of a clone explicitly: sudo install -m 755 path/to/conn/src/conn /usr/local/bin/conn.
+
+---
+
+# Configuration
+
+URL: https://conn.web.ap.it/docs/configuration/
+
+The connections file, and where passwords live on each system.
+
+Connections are persisted in:
+
+Text
+~/.ssh_connections.conf
+
+Format (7 fields):
+
+Text
+alias|user|host|port|folder|identity|proxyjump
+
+Passwords are not stored in this file. They go to, in order of preference:
+
+macOS Keychain (security)
+libsecret (secret-tool)
+pass (password-store)
+Fallback file ~/.ssh_connections.secrets (chmod 600)
+
+Platform support
+
+macOS: native support for Keychain and pbcopy.
+Linux: native support for secret-tool / pass and xclip, xsel, or wl-copy.
+Windows: not supported natively. conn may run in WSL or Git Bash, but it does not currently integrate with Windows Credential Manager or clip.exe; the fallback secret file should therefore be treated with extra care.
+
+Existing configs in the old alias|user|host|port|password|folder format are migrated automatically on first run — passwords are moved into the secret store and removed from the connections file.
+
+Fields must not contain |.
+
+---
+
+# Take it to production
+
+URL: https://conn.web.ap.it/docs/production/
+
+Once you've connected to your servers with conn, deploy your Laravel apps with cipi.sh — an open-source CLI built exclusively for Laravel. One command inst…
+
+Once you've connected to your servers with conn, deploy your Laravel apps with cipi.sh — an open-source CLI built exclusively for Laravel. One command installs a complete production stack on any Ubuntu VPS: PHP-FPM, MariaDB, Nginx, Let's Encrypt SSL, zero-downtime deploys.
+
+---
+
+# Uninstallation
+
+URL: https://conn.web.ap.it/docs/uninstallation/
+
+Remove the binary: Terminalsudo rm /usr/local/bin/conn Remove saved connections and secrets: Terminalrm -f ~/.ssh_connections.conf ~/.ssh_connections.secre…
+
+Remove the binary:
+
+Terminal
+sudo rm /usr/local/bin/conn
+
+Remove saved connections and secrets:
+
+Terminal
+rm -f ~/.ssh_connections.conf ~/.ssh_connections.secrets
+# macOS Keychain entries use service "conn.web.ap.it" — delete from Keychain Access if needed

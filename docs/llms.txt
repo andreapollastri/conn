@@ -1,0 +1,29 @@
+# conn
+
+> conn is an open-source (MIT), single-file Bash CLI for SSH connections (andreapollastri/conn): save servers by alias with a wizard or one command, then `conn to <alias>`; SSH keys, ProxyJump, a remote folder to cd into, notes, and optional passwords kept in the macOS Keychain, libsecret or pass and copied to the clipboard — never printed. Self-update from GitHub, shell completion for bash and zsh, macOS and Linux.
+
+Install: `curl -fsSL https://conn.web.ap.it/setup.sh | bash` (Bash 3.2+, OpenSSH, a clipboard tool). The whole documentation as one text file: https://conn.web.ap.it/llms-full.txt
+
+## Start
+
+- [Overview](https://conn.web.ap.it/docs/): SSH connections by alias, from one Bash script: keys, ProxyJump, folders and passwords in the OS keychain.
+- [Requirements](https://conn.web.ap.it/docs/requirements/): macOS or any Unix-like systemBash 3.2+ (macOS system Bash is fine)OpenSSH clientClipboard support — pbcopy on macOS; xclip, xsel, or wl-copy on LinuxWindow…
+- [Installation](https://conn.web.ap.it/docs/installation/): One line: the installer drops conn into /usr/local/bin.
+
+## Use it
+
+- [Commands](https://conn.web.ap.it/docs/commands/): Every command, in one table.
+- [Usage](https://conn.web.ap.it/docs/usage/): Add a connection, list them, connect, manage keys, reset a host key.
+- [Self-update](https://conn.web.ap.it/docs/self-update/): conn update: the latest version from GitHub, checked before it replaces the current one.
+
+## Set it up
+
+- [Configuration](https://conn.web.ap.it/docs/configuration/): The connections file, and where passwords live on each system.
+- [Take it to production](https://conn.web.ap.it/docs/production/): Once you've connected to your servers with conn, deploy your Laravel apps with cipi.sh — an open-source CLI built exclusively for Laravel. One command inst…
+- [Uninstallation](https://conn.web.ap.it/docs/uninstallation/): Remove the binary: Terminalsudo rm /usr/local/bin/conn Remove saved connections and secrets: Terminalrm -f ~/.ssh_connections.conf ~/.ssh_connections.secre…
+
+## Elsewhere
+
+- [Source and README](https://github.com/andreapollastri/conn): conn on GitHub
+- [setup.sh](https://conn.web.ap.it/setup.sh): the installer
+- [Cipi](https://cipi.sh/): servers and deploys for Laravel and PHP
