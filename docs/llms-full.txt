@@ -75,6 +75,11 @@ not its address.
 
  conn opens the session in the folder you saved, through the bastion you saved, with the key you saved.
 
+Watchconn, in a minute
+A hand-drawn explainer, then the real commands in a terminal. Sound on.
+
+What is conn? A client on the phone, a server you haven’t touched in months, and one command: conn to acme-prod.
+
  01 — Keys
  Keys first, passwords if you must
 
@@ -128,6 +133,56 @@ staging|deploy|10.0.4.12|2222|/var/www/staging||
  conn keyCreate, show and copy your keys
  conn updateThe latest version, checked first
  Then deployLaravel on your servers with Cipi
+
+Security · ownershipYour servers,
+your keys, your machine.
+conn is one Bash file on your laptop. No account, no cloud vault, no sync to someone else’s servers: your connections stay in a file you can read.
+
+ Nothing leaves your laptop
+The connections live in ~/.ssh_connections.conf, one line each, seven fields.
+ No account, no cloud
+ Zero dependencies
+ Open source, MIT licence
+
+ Keys first
+SSH keys are the default; passwords are the exception, kept where your OS keeps secrets.
+ conn key create, public, reset
+ Passwords in the Keychain, libsecret or pass
+ Never a password in the file
+
+ Safe to update
+A self-update that checks what it downloads before it replaces anything.
+ Checked with bash -n before installing
+ The previous copy kept as a backup
+ Restored automatically if a check fails
+
+Built forOne command,
+every server you touch
+From a single VPS to a fleet behind a bastion.
+
+ ForDevelopers
+Stop copying hosts and ports from notes: conn to production.
+ Aliases with folders
+ Straight into the right directory
+ Completion in bash and zsh
+
+ ForAgencies & freelancers
+Every client’s servers under a name you remember.
+ Identity file per connection
+ ProxyJump for bastions
+ A table of everything with conn list
+
+ ForHosting & ops teams
+The same simple tool on every laptop and every jump host.
+ One file in /usr/local/bin
+ macOS and Linux
+ Host keys reset in one command
+
+ ForSysadmins
+A Bash script you can read before you trust it.
+ No hidden services
+ Self-update with checks and rollback
+ Passwords only in the OS secret store
 
  Quickstart
  Three steps, thirty seconds

@@ -1,0 +1,289 @@
+{
+ "install": {
+  "title": "Terminal — install",
+  "prompt": "~ $",
+  "script": [
+   {
+    "c": "curl -fsSL https://conn.web.ap.it/setup.sh | bash"
+   },
+   {
+    "o": [
+     [
+      "Installing to /usr/local/bin/ ...",
+      "warn"
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "bar": "Downloading conn",
+    "ms": 1200
+   },
+   {
+    "o": [
+     [
+      "✓ conn installed successfully!",
+      "ok"
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "=== Installation completed! ===",
+      "ok"
+     ]
+    ],
+    "d": 200
+   },
+   {
+    "c": "conn completion zsh"
+   },
+   {
+    "o": [
+     [
+      "✓ zsh completion installed in ~/.zshrc.",
+      "ok"
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "wait": 900
+   }
+  ]
+ },
+ "session": {
+  "title": "conn — a session",
+  "prompt": "~ $",
+  "script": [
+   {
+    "c": "conn add production deploy@prod.example.com:22 --folder /var/www/myapp --jump bastion"
+   },
+   {
+    "o": [
+     [
+      "✓ Connection 'production' added successfully!",
+      "ok"
+     ]
+    ],
+    "d": 400
+   },
+   {
+    "c": "conn list"
+   },
+   {
+    "o": [
+     [
+      "┌─────┬────────────┬────────┬──────────────────┬──────┬──────────────────┬───────┐",
+      "cyan"
+     ]
+    ],
+    "d": 200
+   },
+   {
+    "o": [
+     [
+      "│   # │ Alias      │ User   │ Host             │ Port │ Folder           │ Notes │",
+      "hl"
+     ]
+    ],
+    "d": 80
+   },
+   {
+    "o": [
+     [
+      "├─────┼────────────┼────────┼──────────────────┼──────┼──────────────────┼───────┤",
+      "cyan"
+     ]
+    ],
+    "d": 80
+   },
+   {
+    "o": [
+     [
+      "│   ",
+      "cyan"
+     ],
+     [
+      "1",
+      "ok"
+     ],
+     [
+      " │ bastion    │ ops    │ bastion.example… │ 22   │                  │ id    │",
+      "dim"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "│   ",
+      "cyan"
+     ],
+     [
+      "2",
+      "ok"
+     ],
+     [
+      " │ production │ deploy │ prod.example.com │ 22   │ /var/www/myapp   │ dir ↪ │",
+      "dim"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "│   ",
+      "cyan"
+     ],
+     [
+      "3",
+      "ok"
+     ],
+     [
+      " │ staging    │ deploy │ 10.0.4.12        │ 2222 │ /var/www/staging │ pw dir│",
+      "dim"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "└─────┴────────────┴────────┴──────────────────┴──────┴──────────────────┴───────┘",
+      "cyan"
+     ]
+    ],
+    "d": 80
+   },
+   {
+    "wait": 600
+   },
+   {
+    "c": "conn to staging"
+   },
+   {
+    "o": [
+     [
+      "Connecting to staging...",
+      "ok"
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": "  deploy@10.0.4.12:2222",
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  /var/www/staging",
+      "warn"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  ✓ Password copied to clipboard!",
+      "ok"
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "deploy@staging:/var/www/staging$ ",
+      "lime"
+     ]
+    ],
+    "d": 600
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ "keys": {
+  "title": "conn — keys",
+  "prompt": "~ $",
+  "script": [
+   {
+    "c": "conn key create"
+   },
+   {
+    "o": [
+     [
+      "Generating public/private ed25519 key pair.",
+      "dim"
+     ]
+    ],
+    "d": 400
+   },
+   {
+    "o": [
+     [
+      "Your identification has been saved in ~/.ssh/id_ed25519",
+      "dim"
+     ]
+    ],
+    "d": 200
+   },
+   {
+    "c": "conn key public"
+   },
+   {
+    "o": [
+     [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFh3… you@laptop",
+      "lime"
+     ]
+    ],
+    "d": 400
+   },
+   {
+    "c": "conn reset production"
+   },
+   {
+    "o": [
+     [
+      "# Host prod.example.com found: line 14",
+      "dim"
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "✓ SSH host key reset for 'production'!",
+      "ok"
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "c": "conn update"
+   },
+   {
+    "o": [
+     [
+      "✓ Already up to date!",
+      "ok"
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ }
+}
