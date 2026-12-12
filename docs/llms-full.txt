@@ -51,13 +51,6 @@ libsecret
 pass
 ProxyJump
 
-Watchconn, in a minute
-A hand-drawn explainer and the real commands in the terminal. Sound on.
-
-What is conn? Every SSH connection under a short alias: save it once, connect with one command, keys first, passwords in the OS secret store.
-
-Every server, one alias away The real commands: install conn, add a server, list them, connect, manage keys and host keys, update.
-
  Why
  You know the name of the server,
 not its address.
@@ -81,6 +74,11 @@ not its address.
  Straight to work
 
  conn opens the session in the folder you saved, through the bastion you saved, with the key you saved.
+
+Watchconn, in a minute
+A hand-drawn explainer, then the real commands in a terminal. Sound on.
+
+What is conn? A client on the phone, a server you haven’t touched in months, and one command: conn to acme-prod.
 
  01 — Keys
  Keys first, passwords if you must
@@ -232,8 +230,7 @@ URL: https://conn.web.ap.it/docs/
 
 SSH connections by alias, from one Bash script: keys, ProxyJump, folders and passwords in the OS keychain.
 
-What is conn? Every SSH connection under a short alias: save it once, connect with one command, keys first, passwords in the OS secret store.
- Install itOne line, into /usr/local/bin.
+Install itOne line, into /usr/local/bin.
  Add a serverA wizard, or one command with every option.
  Every commandadd, list, to, info, edit, keys, update…
  PasswordsIn the macOS Keychain, libsecret or pass — never in the file.
@@ -317,7 +314,6 @@ URL: https://conn.web.ap.it/docs/usage/
 
 Add a connection, list them, connect, manage keys, reset a host key.
 
-Every server, one alias away The real commands: install conn, add a server, list them, connect, manage keys and host keys, update.
 Adding a connection
 
 Interactive:
