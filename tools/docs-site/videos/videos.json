@@ -1,0 +1,33 @@
+{
+  "what-is-conn": {
+    "title": "What is conn?",
+    "kind": "explainer",
+    "summary": "Every SSH connection under a short alias: save it once, connect with one command, keys first, passwords in the OS secret store.",
+    "transcript": "Meet conn: every SSH connection under a short alias, in one Bash file. Hosts, users, ports, keys, jump hosts and remote folders are too much to remember. Save a server once with conn add, then conn to production opens the session, through the jump host, straight into the folder. Keys come first, with conn key create, public and reset; a password, if you must, goes to the OS secret store, the macOS Keychain, libsecret or pass, and never into the connections file. conn is one Bash file you can read, with zero dependencies, a self-update that checks the download before it replaces itself, completion for bash and zsh, ProxyJump and identity files. SSH connections, one command.",
+    "poster": 3.6,
+    "music": {
+      "style": "playful",
+      "seed": 101
+    },
+    "pages": [
+      "/docs/"
+    ],
+    "seconds": 44.6
+  },
+  "demo-terminal": {
+    "title": "Every server, one alias away",
+    "kind": "demo",
+    "label": "Demo · Terminal",
+    "summary": "The real commands: install conn, add a server, list them, connect, manage keys and host keys, update.",
+    "transcript": "The one-line installer and shell completion; conn add with a folder and a jump host; conn list with its table; conn to staging, which copies the saved password to the clipboard and lands in the folder; conn key create and public; conn reset for a changed host key; and conn update.",
+    "poster": 3.0,
+    "music": {
+      "style": "calm",
+      "seed": 103
+    },
+    "pages": [
+      "/docs/usage/"
+    ],
+    "seconds": 38.8
+  }
+}

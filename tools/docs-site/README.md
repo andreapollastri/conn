@@ -36,3 +36,7 @@ reads, checks every link between the pages, and reports each one that leads nowh
 **Changing the docs means changing `README.md`** and building again. `docs/setup.sh` — the installer behind
 `curl -fsSL https://conn.web.ap.it/setup.sh | bash` — lives next to the site and is not touched by the build. Keep the sections that become pages free of raw HTML blocks (`<details>`,
 `<table>`): the site does not draw them.
+
+## Videos
+
+The explainers and demos of the site (`docs/video/`) are rendered from `videos/`: see [videos/README.md](videos/README.md). The product sections of the home page (videos, security & GDPR, who it is for, works with) are the `mk_*()` helpers of `helpers.php`.

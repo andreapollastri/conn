@@ -64,6 +64,8 @@ return [
   </div>
 </section>
 
+<?= mk_videos(['Watch', 'conn, <span class="mark">in a minute</span>', 'A hand-drawn explainer and the real commands in the terminal. Sound on.'], 'what-is-conn', ['demo-terminal']) ?>
+
 <section class="section section-alt">
   <div class="wrap">
     <div class="section-head reveal">
@@ -164,6 +166,19 @@ return [
     </div>
   </div>
 </section>
+
+<?= mk_trust(['Security · ownership', 'Your servers,<br>your keys, your machine.', 'conn is one Bash file on your laptop. No account, no cloud vault, no sync to someone else’s servers: your connections stay in a file you can read.'], [
+    ['server', 'Nothing leaves your laptop', 'The connections live in ~/.ssh_connections.conf, one line each, seven fields.', ['No account, no cloud', 'Zero dependencies', 'Open source, MIT licence']],
+    ['lock', 'Keys first', 'SSH keys are the default; passwords are the exception, kept where your OS keeps secrets.', ['conn key create, public, reset', 'Passwords in the Keychain, libsecret or pass', 'Never a password in the file']],
+    ['shield', 'Safe to update', 'A self-update that checks what it downloads before it replaces anything.', ['Checked with bash -n before installing', 'The previous copy kept as a backup', 'Restored automatically if a check fails']],
+]) ?>
+
+<?= mk_audiences(['Built for', 'One command,<br>every server you touch', 'From a single VPS to a fleet behind a bastion.'], [
+    ['code', 'Developers', 'Stop copying hosts and ports from notes: conn to production.', ['Aliases with folders', 'Straight into the right directory', 'Completion in bash and zsh']],
+    ['building', 'Agencies & freelancers', 'Every client’s servers under a name you remember.', ['Identity file per connection', 'ProxyJump for bastions', 'A table of everything with conn list']],
+    ['cloud', 'Hosting & ops teams', 'The same simple tool on every laptop and every jump host.', ['One file in /usr/local/bin', 'macOS and Linux', 'Host keys reset in one command']],
+    ['server', 'Sysadmins', 'A Bash script you can read before you trust it.', ['No hidden services', 'Self-update with checks and rollback', 'Passwords only in the OS secret store']],
+]) ?>
 
 <section class="section section-alt" id="quickstart">
   <div class="wrap">
