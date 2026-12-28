@@ -150,7 +150,7 @@ $ld['@graph'] = array_merge($ld['@graph'], video_ld());
     <div class="footer-grid">
       <div>
         <a class="brand" href="/"><?= logo() ?><span>conn</span></a>
-        <p>SSH connections by alias, keys and passwords, from one Bash script.<br>Open source, MIT. Made in Milan by <a href="https://web.ap.it">Andrea Pollastri</a>.</p>
+        <p>SSH connections by alias, keys and passwords, from one Bash script.<br>Open source, MIT, made by <a href="https://web.ap.it/">Andrea Pollastri</a>.</p>
       </div>
       <div><h4>Start</h4><ul><li><a href="/docs/installation/">Installation</a></li><li><a href="/docs/usage/">Usage</a></li><li><a href="/docs/self-update/">Self-update</a></li><li><a href="/docs/uninstallation/">Uninstall</a></li></ul></div>
       <div><h4>Docs</h4><ul><li><a href="/docs/commands/">Commands</a></li><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/production/">Production</a></li><li><a href="/setup.sh">setup.sh</a></li></ul></div>
